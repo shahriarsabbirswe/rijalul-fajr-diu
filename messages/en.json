@@ -50,6 +50,12 @@
     "contactHeading": "Questions or Feedback?",
     "contactBody": "Connect in person at a participating mosque after Fajr or Maghrib, or send a confidential message via our contact form."
   },
+  "hadith": {
+    "title": "Virtue of Fajr Prayer",
+    "arabic": "«مَنْ صَلَّى صَلَاةَ الصُّبْحِ فَهُوَ فِي ذِمَّةِ اللَّهِ»",
+    "text": "Whoever prays the Fajr prayer is under the protection and covenant of Allah.",
+    "source": "Sahih Muslim, Hadith 657 • Narrated by Jundub ibn Abdullah (RA)"
+  },
   "faq": {
     "heading": "Frequently Asked Questions",
     "subtitle": "Quick answers about locations, prayer times, and participation.",

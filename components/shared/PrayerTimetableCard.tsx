@@ -136,12 +136,14 @@ export function PrayerTimetableCard({
       </div>
 
       <dl className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
-        <div className="rounded-xl bg-parchment p-3">
-          <dt className="text-xs text-forest/70">{labels.fajrStart}</dt>
-          <dd className="mt-1 font-semibold text-forest" dir="ltr">
-            {formatTime12h(timetable.fajr_start_time)}
-          </dd>
-        </div>
+        {timetable.fajr_start_time?.trim() && (
+          <div className="rounded-xl bg-parchment p-3">
+            <dt className="text-xs text-forest/70">{labels.fajrStart}</dt>
+            <dd className="mt-1 font-semibold text-forest" dir="ltr">
+              {formatTime12h(timetable.fajr_start_time)}
+            </dd>
+          </div>
+        )}
         <div className="rounded-xl bg-forest text-parchment p-3">
           <dt className="text-xs text-gold">{labels.fajrJamaat}</dt>
           <dd className="mt-1 font-bold" dir="ltr">

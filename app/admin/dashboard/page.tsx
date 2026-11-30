@@ -3,14 +3,13 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { requireAdminRole, MODULE_PERMISSIONS } from '@/lib/permissions/rbac';
 import {
   createBuddyMatch,
-  createHall,
   removeBuddyMatch,
   runAutoBuddyMatch,
   signOutAdmin,
   updateBuddyMatchStatus,
-  updatePrayerTimetable,
   upsertRoomConsent,
 } from '@/app/actions/admin-actions';
+import { TimetableManager } from '@/components/admin/TimetableManager';
 import '@/app/globals.css';
 
 type WakeupParticipant = {
@@ -32,7 +31,7 @@ type BuddyMatch = {
 export default async function AdminDashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ hallId?: string }>;
+  searchParams: Promise<{ location?: string }>;
 }) {
   const admin = await requireAdminRole([
     'super_admin',
@@ -40,9 +39,10 @@ export default async function AdminDashboardPage({
     'wakeup_coordinator',
     'content_manager',
   ]);
-  const { hallId: requestedHallId } = await searchParams;
+  const { location: requestedLocationCode } = await searchParams;
   const supabase = await createSupabaseServerClient();
   const canManageWakeup = MODULE_PERMISSIONS.wakeup.includes(admin.role);
+  const canManagePrayer = MODULE_PERMISSIONS.prayer_times.includes(admin.role);
 
   const [
     { count: totalRegistrations },
@@ -50,6 +50,7 @@ export default async function AdminDashboardPage({
     { count: activeWakeupRequests },
     { count: activeMatches },
     { data: halls },
+    { data: timetableRows },
     { data: roomConsents },
     { data: wakeupParticipants },
     { data: matches },
@@ -59,6 +60,9 @@ export default async function AdminDashboardPage({
     supabase.from('wakeup_requests').select('*', { count: 'exact', head: true }).eq('status', 'active'),
     supabase.from('buddy_matches').select('*', { count: 'exact', head: true }).eq('status', 'active'),
     supabase.from('halls').select('id, code, name_en, name_bn, name_ar').eq('is_active', true).order('code'),
+    canManagePrayer
+      ? supabase.from('prayer_times').select('*')
+      : Promise.resolve({ data: null }),
     MODULE_PERMISSIONS.room_consent.includes(admin.role)
       ? supabase.from('room_consents').select('*').order('room_number', { ascending: true })
       : Promise.resolve({ data: null }),
@@ -80,13 +84,10 @@ export default async function AdminDashboardPage({
       : Promise.resolve({ data: null }),
   ]);
 
-  const defaultHallId = halls?.[0]?.id ?? '';
-  const selectedHallId = halls?.some((hall) => hall.id === requestedHallId)
-    ? requestedHallId!
-    : defaultHallId;
-  const { data: timetable } = selectedHallId
-    ? await supabase.from('prayer_times').select('*').eq('hall_id', selectedHallId).maybeSingle()
-    : { data: null };
+  const selectedLocationCode = halls?.some((hall) => hall.code === requestedLocationCode)
+    ? requestedLocationCode!
+    : halls?.[0]?.code ?? '';
+  const selectedHallId = halls?.find((hall) => hall.code === selectedLocationCode)?.id ?? '';
   const hallById = new Map((halls ?? []).map((hall) => [hall.id, hall]));
   const participants = (wakeupParticipants ?? []) as WakeupParticipant[];
   const buddyMatches = (matches ?? []) as BuddyMatch[];
@@ -154,7 +155,7 @@ export default async function AdminDashboardPage({
             <section>
               <h2 className="font-bold text-forest">1. Managing Prayer Timetables (Multi-Location)</h2>
               <p className="mt-1">
-                Select an active location such as YKSG-1, YKSG-2, YKSG-3, or Central Mosque from the Location dropdown and click <strong>View</strong> to load its schedule. Update prayer and Jamaat times, set the verification status to <strong>Verified</strong> when confirmed, then click <strong>Save Prayer Timetable</strong>. Coordinators can update any location&apos;s schedule.
+                Select an active location such as YKSG-1, YKSG-2, YKSG-3, or Central Mosque from the Location dropdown. Its saved schedule loads immediately; update prayer and Jamaat times, set the verification status to <strong>Verified</strong> when confirmed, then click <strong>Save Prayer Timetable</strong>. Coordinators can update any location&apos;s schedule.
               </p>
             </section>
             <section>
@@ -181,109 +182,12 @@ export default async function AdminDashboardPage({
           </div>
         </details>
 
-        {MODULE_PERMISSIONS.prayer_times.includes(admin.role) && (
-          <section className="rounded-2xl bg-white border border-parchment-border p-6 space-y-5">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="text-lg font-bold">Manage Prayer Timetable (Asia/Dhaka)</h2>
-              {halls?.length ? (
-                <form method="get" className="flex items-end gap-2 text-sm">
-                  <div>
-                    <label htmlFor="prayerHallId" className="block text-xs font-semibold mb-1">Location</label>
-                    <select
-                      id="prayerHallId"
-                      name="hallId"
-                      defaultValue={selectedHallId}
-                      className="rounded-xl border border-parchment-border bg-parchment px-3 py-2"
-                    >
-                      {halls.map((hall) => (
-                        <option key={hall.id} value={hall.id}>{hall.code} — {hall.name_en}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <button type="submit" className="rounded-xl border border-forest px-4 py-2 text-xs font-bold">
-                    View
-                  </button>
-                </form>
-              ) : null}
-            </div>
-
-            {!selectedHallId ? (
-              <p className="text-sm text-forest/70">Add an active location before managing its timetable.</p>
-            ) : (
-              <form action={updatePrayerTimetable} className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-                <input type="hidden" name="hallId" value={selectedHallId} />
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Fajr Start Time</label>
-                  <input type="time" name="fajrStartTime" defaultValue={timetable?.fajr_start_time ?? ''} className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Fajr Jamaat Time</label>
-                  <input type="time" name="fajrJamaatTime" defaultValue={timetable?.fajr_jamaat_time ?? ''} className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Zuhr Time</label>
-                  <input type="time" name="zuhrTime" defaultValue={timetable?.zuhr_time ?? ''} className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Asr Time</label>
-                  <input type="time" name="asrTime" defaultValue={timetable?.asr_time ?? ''} className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Maghrib Note (EN)</label>
-                  <input type="text" name="maghribNoteEn" defaultValue={timetable?.maghrib_note_en ?? ''} className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Maghrib Note (BN)</label>
-                  <input type="text" name="maghribNoteBn" defaultValue={timetable?.maghrib_note_bn ?? ''} className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Maghrib Note (AR)</label>
-                  <input type="text" name="maghribNoteAr" defaultValue={timetable?.maghrib_note_ar ?? ''} className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Isha Time</label>
-                  <input type="time" name="ishaTime" defaultValue={timetable?.isha_time ?? ''} className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Verification Status</label>
-                  <select name="verificationStatus" defaultValue={timetable?.verification_status ?? 'unverified'} className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2">
-                    <option value="unverified">Unverified</option>
-                    <option value="verified">Verified</option>
-                  </select>
-                </div>
-                <div className="sm:col-span-3">
-                  <button type="submit" className="rounded-xl bg-forest px-5 py-2.5 text-xs font-bold text-gold">
-                    Save Prayer Timetable
-                  </button>
-                </div>
-              </form>
-            )}
-
-            <div className="border-t border-parchment-border pt-5">
-              <h3 className="font-bold">Add New Location / Hall</h3>
-              <form action={createHall} className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Code</label>
-                  <input name="code" required placeholder="CENTRAL-MOSQUE" className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Name (EN)</label>
-                  <input name="nameEn" required className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Name (BN)</label>
-                  <input name="nameBn" required className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Name (AR)</label>
-                  <input name="nameAr" required dir="rtl" className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
-                </div>
-                <button type="submit" className="sm:col-span-2 lg:col-span-4 justify-self-start rounded-xl bg-forest px-5 py-2.5 text-xs font-bold text-gold">
-                  Add Location
-                </button>
-              </form>
-            </div>
-          </section>
+        {canManagePrayer && (
+          <TimetableManager
+            locations={halls ?? []}
+            timetables={timetableRows ?? []}
+            initialLocationCode={selectedLocationCode}
+          />
         )}
 
         {canManageWakeup && (

@@ -16,26 +16,26 @@ export async function signOutAdmin() {
   redirect('/admin/login');
 }
 
-export async function updatePrayerTimetable(formData: FormData) {
+export async function upsertPrayerTimetable(formData: FormData) {
   const admin = await requireAdminRole(['super_admin', 'coordinator']);
   const supabase = await createSupabaseServerClient();
 
-  const hallId = String(formData.get('hallId') || '');
-  if (!hallId) {
+  const locationCode = String(formData.get('locationCode') || '').trim();
+  if (!locationCode) {
     throw new Error('A location must be selected.');
   }
 
-  const { data: hall, error: hallError } = await supabase
+  const { data: location, error: locationError } = await supabase
     .from('halls')
-    .select('id')
-    .eq('id', hallId)
+    .select('id, code, name_en')
+    .eq('code', locationCode)
     .eq('is_active', true)
     .maybeSingle();
 
-  if (hallError) {
-    throw new Error(hallError.message);
+  if (locationError) {
+    throw new Error(locationError.message);
   }
-  if (!hall) {
+  if (!location) {
     throw new Error('The selected location is unavailable.');
   }
 
@@ -52,7 +52,7 @@ export async function updatePrayerTimetable(formData: FormData) {
 
   const { error } = await supabase.from('prayer_times').upsert(
     {
-      hall_id: hallId,
+      hall_id: location.id,
       fajr_start_time: fajrStartTime,
       fajr_jamaat_time: fajrJamaatTime,
       zuhr_time: zuhrTime,
@@ -76,7 +76,7 @@ export async function updatePrayerTimetable(formData: FormData) {
     actorRole: admin.role,
     action: 'UPDATE_PRAYER_TIMES',
     targetTable: 'prayer_times',
-    metadata: { verificationStatus, fajrJamaatTime },
+    metadata: { locationCode, verificationStatus, fajrJamaatTime },
   });
 
   revalidatePath('/en');

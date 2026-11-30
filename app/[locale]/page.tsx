@@ -112,6 +112,17 @@ export default async function HomePage({
         </div>
       </section>
 
+      <section className="rounded-2xl border border-gold/40 bg-forest p-5 sm:p-6 text-parchment shadow-sm">
+        <h2 className="text-lg font-bold text-gold">{t('hadith.title')}</h2>
+        <p dir="rtl" className="mt-3 text-right text-xl sm:text-2xl font-bold leading-relaxed">
+          {t('hadith.arabic')}
+        </p>
+        <p className="mt-3 text-sm sm:text-base leading-relaxed text-parchment/90">
+          {t('hadith.text')}
+        </p>
+        <p className="mt-3 text-xs text-gold/90">{t('hadith.source')}</p>
+      </section>
+
       {/* Concise Introduction & Wake-Up Overview */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="rounded-2xl bg-white border border-parchment-border p-6 sm:p-8 space-y-3">
