@@ -47,15 +47,12 @@ Prerequisites: Node.js 20 or later, npm, and a Supabase project.
 
    The service-role key is server-only. Never prefix it with `NEXT_PUBLIC_`, use it in a Client Component, or commit `.env.local`.
 
-4. Apply the SQL migrations in order in the Supabase SQL Editor:
+4. Apply the database schema using one of these methods:
 
-   1. `supabase/migrations/0001_initial_schema.sql`
-   2. `supabase/migrations/0002_rls_policies.sql`
-   3. `supabase/migrations/0003_multi_location_privacy_and_wakeup.sql`
-   4. `supabase/migrations/0004_pilot_scope_and_registration_privacy.sql`
-   5. `supabase/migrations/0005_dashboard_role_policies.sql`
+   - Without an authenticated, linked Supabase CLI, run `supabase/apply_all_pending.sql` once in the Supabase SQL Editor. It is a rerunnable, consolidated alternative to the numbered migrations.
+   - Otherwise, apply `supabase/migrations/0001_initial_schema.sql` through `0005_dashboard_role_policies.sql` in filename order.
 
-   The final migration removes any legacy identifier columns, enforces unique registration phone numbers, and adds the requested planned activity catalog. If an existing database has duplicate registration phone numbers, resolve those records privately before creating the unique index; the migration intentionally does not delete or merge participant data.
+   Both methods remove legacy identifier columns, enforce unique registration phone numbers, apply the role policies and grants, and add the planned activity catalog. If duplicate registration phone numbers exist, resolve them privately first; the scripts do not delete or merge participant data.
 
 5. Create the first coordinator account:
 

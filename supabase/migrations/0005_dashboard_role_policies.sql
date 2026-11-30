@@ -17,7 +17,7 @@ CREATE POLICY "Authorized wakeup management: matches" ON public.buddy_matches
     public.has_any_role(ARRAY['super_admin', 'coordinator', 'wakeup_coordinator']::public.admin_role_type[])
   );
 
-GRANT SELECT ON public.halls, public.activities, public.events, public.announcements, public.prayer_times
+GRANT SELECT ON public.halls, public.activities, public.events, public.announcements, public.prayer_times, public.site_settings
   TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON
   public.halls,

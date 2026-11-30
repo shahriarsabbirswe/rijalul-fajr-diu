@@ -123,7 +123,7 @@ CREATE POLICY "Super Admin read audit_logs" ON public.audit_logs
 CREATE POLICY "Authenticated admins insert audit_logs" ON public.audit_logs
   FOR INSERT WITH CHECK (public.current_admin_role() IS NOT NULL AND actor_id = auth.uid());
 
-GRANT SELECT ON public.halls, public.activities, public.events, public.announcements, public.prayer_times
+GRANT SELECT ON public.halls, public.activities, public.events, public.announcements, public.prayer_times, public.site_settings
   TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON
   public.halls,
