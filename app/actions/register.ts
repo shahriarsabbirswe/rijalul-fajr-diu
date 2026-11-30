@@ -59,8 +59,9 @@ export async function submitRegistration(rawInput: unknown) {
   const data = parsed.data;
   const { data: activeHall, error: hallError } = await supabaseAdmin
     .from('halls')
-    .select('id')
+    .select('id, code')
     .eq('id', data.hallId)
+    .eq('code', 'YKSG-2')
     .eq('is_active', true)
     .maybeSingle();
 
@@ -92,6 +93,7 @@ export async function submitRegistration(rawInput: unknown) {
       full_name: data.fullName,
       department: data.department,
       hall_id: data.hallId,
+      floor_number: data.floorNumber ?? null,
       phone_number: data.phoneNumber,
       preferred_locale: data.preferredLocale,
       participation_preference: data.participationPreference,

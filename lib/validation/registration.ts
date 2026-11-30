@@ -5,6 +5,12 @@ export const registrationSchema = z
     fullName: z.string().trim().min(2, 'nameMin').max(120, 'nameMax'),
     department: z.string().trim().min(2, 'departmentRequired').max(100),
     hallId: z.string().uuid('hallRequired'),
+    floorNumber: z
+      .number({ invalid_type_error: 'floorInvalid' })
+      .int('floorInvalid')
+      .min(1, 'floorInvalid')
+      .max(25, 'floorInvalid')
+      .optional(),
     phoneNumber: z
       .string()
       .trim()

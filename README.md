@@ -7,7 +7,7 @@ A multilingual Next.js and Supabase web application for a voluntary, non-politic
 - Next.js App Router, React, TypeScript, and Tailwind CSS
 - `next-intl` locales: English (`/en`), Bangla (`/bn`), and Arabic (`/ar`, RTL)
 - Supabase PostgreSQL, Auth, and Row Level Security (RLS)
-- Public read-only pages use 60-second ISR. Prayer locations switch locally and show only active locations with verified schedules.
+- Public pages use ISR: the homepage revalidates every 10 seconds, while activities and events revalidate every 60 seconds. The homepage shows only the active YKSG-2 location with a verified schedule.
 
 ## Public Routes
 
@@ -54,7 +54,7 @@ Prerequisites: Node.js 20 or later, npm, and a Supabase project.
 
    Both methods remove legacy identifier columns, enforce unique registration phone numbers, apply the role policies and grants, and add the planned activity catalog. If duplicate registration phone numbers exist, resolve them privately first; the scripts do not delete or merge participant data.
 
-   If public prayer timetable reads return `42501` permission errors, run `supabase/fix_public_prayer_timetable_access.sql` in the Supabase SQL Editor to restore anonymous read grants and verified-only RLS policies.
+   If public pages return `42501` permission errors, run `supabase/fix_public_prayer_timetable_access.sql` in the Supabase SQL Editor to restore read-only grants and published/verified RLS policies for public content.
 
 5. Create the first coordinator account:
 

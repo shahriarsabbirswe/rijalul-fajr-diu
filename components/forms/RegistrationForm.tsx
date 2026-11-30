@@ -30,6 +30,7 @@ export function RegistrationForm({
   const [hallId, setHallId] = useState(
     halls.find((hall) => hall.code === 'YKSG-2')?.id ?? halls[0]?.id ?? ''
   );
+  const [floorNumber, setFloorNumber] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [preferredLocale, setPreferredLocale] = useState<AppLocale>(locale);
   const [participationPreference, setParticipationPreference] =
@@ -48,6 +49,7 @@ export function RegistrationForm({
         fullName,
         department,
         hallId,
+        floorNumber: floorNumber === '' ? undefined : Number(floorNumber),
         phoneNumber,
         preferredLocale,
         participationPreference,
@@ -144,6 +146,20 @@ export function RegistrationForm({
             placeholder="01XXXXXXXXX"
             value={phoneNumber}
             onChange={(e) => setPhoneNumber(e.target.value)}
+            className="w-full rounded-xl border border-parchment-border bg-parchment px-3.5 py-2.5 text-sm"
+          />
+        </div>
+        <div>
+          <label htmlFor="registration-floor" className="block text-sm font-semibold mb-1">{t('floorNumber')}</label>
+          <input
+            id="registration-floor"
+            type="number"
+            min="1"
+            max="25"
+            step="1"
+            inputMode="numeric"
+            value={floorNumber}
+            onChange={(e) => setFloorNumber(e.target.value)}
             className="w-full rounded-xl border border-parchment-border bg-parchment px-3.5 py-2.5 text-sm"
           />
         </div>

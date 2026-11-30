@@ -16,7 +16,7 @@
     "title": "RIJALUL FAJR",
     "subtitle": "Men of Fajr",
     "tagline": "Rise Together. Pray Together. Grow Together.",
-    "description": "A voluntary student-led initiative beginning with a Stage 1 pilot at YKSG-2 Hall, encouraging Fajr prayer, brotherhood, learning, and personal growth.",
+    "description": "RIJALUL FAJR is currently beginning with a pilot initiative among students residing in YKSG-2 Hall. Future expansion will depend on readiness, coordination, and necessary permissions.",
     "ctaJoin": "Join the Initiative",
     "ctaActivities": "Explore Activities",
     "ctaGuidelines": "Read Guidelines"
@@ -38,7 +38,7 @@
   },
   "home": {
     "introHeading": "About the Initiative",
-    "introBody": "RIJALUL FAJR is a voluntary, non-political student initiative beginning with a Stage 1 pilot at YKSG-2 Hall. Wider participation is a future possibility, not a current claim of campus-wide operation.",
+    "introBody": "RIJALUL FAJR is currently beginning with a pilot initiative among students residing in YKSG-2 Hall. Future expansion will depend on readiness, coordination, and necessary permissions.",
     "coreActivitiesHeading": "Core Activities",
     "viewAllActivities": "View All Activities",
     "wakeupHeading": "Wake-Up Buddy System",
@@ -55,16 +55,16 @@
   "hadith": {
     "title": "Virtue of Fajr Prayer",
     "arabic": "مَنْ صَلَّى صَلَاةَ الصُّبْحِ فَهُوَ فِي ذِمَّةِ اللَّهِ فَلَا يَطْلُبَنَّكُمُ اللَّهُ مِنْ ذِمَّتِهِ بِشَيْءٍ فَإِنَّهُ مَنْ يَطْلُبْهُ مِنْ ذِمَّتِهِ بِشَيْءٍ يُدْرِكْهُ ثُمَّ يَكُبَّهُ عَلَى وَجْهِهِ فِي نَارِ جَهَنَّمَ",
-    "text": "Whoever prays the morning prayer is under Allah’s protection. So do not let Allah call any of you to account for violating His protection; whoever He calls to account for violating it, He will seize and cast face-first into the Fire of Hell.",
+    "text": "Whoever prays the Fajr prayer is under Allah’s protection. So do not violate anything of Allah’s protection; for whoever Allah calls to account concerning His protection, He will seize him and cast him face-first into the Fire of Hell.",
     "source": "Sahih Muslim 657b • Narrated by Jundub ibn Abdullah (RA)"
   },
   "faq": {
     "heading": "Frequently Asked Questions",
-    "subtitle": "Quick answers about locations, prayer times, and participation.",
+    "subtitle": "Quick answers about the pilot scope, prayer times, and participation.",
     "question1": "What is RIJALUL FAJR — DIU CHAPTER?",
-    "answer1": "It is a voluntary, non-political, student-led initiative beginning with a Stage 1 pilot at YKSG-2 Hall. It encourages Fajr prayer, brotherhood, and personal growth without claiming official DIU approval.",
+    "answer1": "RIJALUL FAJR is currently beginning with a pilot initiative among students residing in YKSG-2 Hall. Future expansion will depend on readiness, coordination, and necessary permissions. It is an independent, voluntary, non-political student initiative and is not officially endorsed by DIU.",
     "question2": "How do I check prayer times for the pilot location?",
-    "answer2": "Use the home page timetable. It displays only active locations with verified schedules; YKSG-2 Hall appears when its timetable has been verified.",
+    "answer2": "Use the home page timetable for YKSG-2 Hall. Its schedule appears only when the hall is active and the timetable is verified.",
     "question3": "How does the Wake-Up Buddy Call system work, and what does “Not Interested” mean?",
     "answer3": "Callers volunteer to call up to three Seekers before Fajr. Matching is within the same hall and prioritizes the same floor. Both means you can call and receive calls. Not Interested excludes you from wake-up calls while keeping you welcome in Fajr circles and events.",
     "question4": "Are my phone number and personal details kept private?",
@@ -76,7 +76,7 @@
     "heading": "About RIJALUL FAJR",
     "linguisticNote": "Linguistic Reference: The name comes from the Arabic phrase «رجال الفجر» (Rijalul Fajr), meaning 'Men of Fajr' — symbolizing consistency in dawn prayer and moral character.",
     "nonPoliticalTitle": "Independent & Non-Political Notice",
-    "nonPoliticalBody": "RIJALUL FAJR is an independent, voluntary student community initiative. It is not officially operated, registered, or endorsed by Daffodil International University.",
+    "nonPoliticalBody": "RIJALUL FAJR is currently beginning with a pilot initiative among students residing in YKSG-2 Hall. Future expansion will depend on readiness, coordination, and necessary permissions. It is independent, voluntary, and non-political, and is not officially operated or endorsed by Daffodil International University.",
     "visionTitle": "Vision",
     "visionBody": "To nurture a Fajr-centered, ethical, and disciplined student generation connected to the mosque and beneficial to society.",
     "missionTitle": "Mission",
@@ -95,8 +95,57 @@
     "subtitle": "Every unstarted activity is marked Planned; nothing is presented as active without confirmation.",
     "coreLabel": "Core Activities",
     "futureLabel": "Future Activities",
-    "emptyState": "Activities are currently being configured by coordinators. Please check back shortly.",
     "loadError": "Activities could not be loaded right now. Please try again later.",
+    "catalog": [
+      {
+        "slug": "fajr-together",
+        "category": "core",
+        "title": "Fajr Together",
+        "description": "Planned: a voluntary YKSG-2 Hall activity centered on praying Fajr together."
+      },
+      {
+        "slug": "after-fajr-circle",
+        "category": "core",
+        "title": "After Fajr Circle",
+        "description": "Planned: an optional, brief circle for reflection and beneficial learning after Fajr."
+      },
+      {
+        "slug": "brotherhood-breakfast",
+        "category": "core",
+        "title": "Brotherhood Breakfast",
+        "description": "Planned: an optional shared breakfast that encourages kindness and fellowship."
+      },
+      {
+        "slug": "fajr-and-focus",
+        "category": "core",
+        "title": "Fajr & Focus",
+        "description": "Planned: an optional, quiet post-Fajr period for study and setting daily intentions."
+      },
+      {
+        "slug": "sunrise-walk",
+        "category": "future",
+        "title": "Sunrise Walk",
+        "description": "Future proposal: a walk after sunrise, subject to readiness, safety, and participant interest."
+      },
+      {
+        "slug": "skill-sharing-circle",
+        "category": "future",
+        "title": "Skill Sharing & Knowledge Circle",
+        "description": "Future proposal: voluntary sharing of useful skills and knowledge."
+      },
+      {
+        "slug": "good-deeds-challenge",
+        "category": "future",
+        "title": "Good Deeds Challenge",
+        "description": "Future proposal: a voluntary prompt to practice and reflect on good deeds."
+      },
+      {
+        "slug": "monthly-brotherhood-gathering",
+        "category": "future",
+        "title": "Monthly Brotherhood Gathering",
+        "description": "Future proposal: an optional gathering for fellowship and reflection."
+      }
+    ],
     "statuses": {
       "planned": "Planned",
       "active": "Active",
@@ -139,30 +188,30 @@
   },
   "roadmap": {
     "heading": "Pilot & Expansion Roadmap",
-    "subtitle": "The initiative is starting with a YKSG-2 Hall pilot. No wider operation or expansion is claimed.",
+    "subtitle": "RIJALUL FAJR is currently beginning with a pilot initiative among students residing in YKSG-2 Hall. Future expansion will depend on readiness, coordination, and necessary permissions.",
     "stages": [
       {
         "badge": "Initial Phase",
         "title": "Stage 1 — YKSG-2 Hall Pilot",
-        "desc": "Begin with a voluntary, carefully evaluated pilot at YKSG-2 Hall. This label does not claim that activities are already operating."
+        "desc": "The pilot is among students residing in YKSG-2 Hall. The stage will be marked Active only after coordinators verify that activities are running."
       },
       {
-        "badge": "Planned",
+        "badge": "Proposed",
         "title": "Stage 2 — Evaluation & Refinement",
         "desc": "Review participant feedback and privacy safeguards before scaling."
       },
       {
-        "badge": "Planned",
+        "badge": "Proposed",
         "title": "Stage 3 — Other DIU Halls",
         "desc": "Extend voluntary coordination to additional residential halls upon readiness."
       },
       {
-        "badge": "Planned",
-        "title": "Stage 4 — Wider DIU Community",
-        "desc": "Consider connection with interested people across the wider DIU community after readiness is evaluated."
+        "badge": "Proposed",
+        "title": "Stage 4 — Wider DIU Campus",
+        "desc": "A wider campus pilot may be considered only after readiness, coordination, and necessary permissions are confirmed."
       },
       {
-        "badge": "Future Vision",
+        "badge": "Long-term Vision",
         "title": "Stage 5 — Local Community",
         "desc": "Collaborate with neighborhood youth and local mosques around Daffodil Smart City."
       }
@@ -179,11 +228,12 @@
   },
   "join": {
     "heading": "Join the Initiative",
-    "subtitle": "Register for the voluntary Stage 1 YKSG-2 Hall pilot. Your personal details remain private.",
+    "subtitle": "RIJALUL FAJR is currently beginning with a pilot initiative among students residing in YKSG-2 Hall. Future expansion will depend on readiness, coordination, and necessary permissions. Registration is currently for interested YKSG-2 Hall residents.",
     "fullName": "Full Name",
     "department": "Department",
     "hall": "Hall / Current Residence",
-    "noLocations": "No active locations are available for registration.",
+    "floorNumber": "Floor Number (optional)",
+    "noLocations": "YKSG-2 Hall is not currently available for registration.",
     "phoneNumber": "Phone Number (BD 11-digit)",
     "preferredLanguage": "Preferred Language",
     "participationPreference": "Participation Preference",
@@ -205,8 +255,9 @@
       "nameMin": "Please enter your full name.",
       "nameMax": "Your full name must be 120 characters or fewer.",
       "departmentRequired": "Please enter your department.",
+      "floorInvalid": "Enter a whole floor number from 1 to 25, or leave it blank.",
       "hallRequired": "Please select a hall.",
-      "HALL_UNAVAILABLE": "That location is not available for registration. Please select an active location.",
+      "HALL_UNAVAILABLE": "Registration is currently limited to active YKSG-2 Hall residents.",
       "phoneInvalid": "Enter a valid 11-digit Bangladesh mobile number (e.g., 017XXXXXXXX).",
       "DUPLICATE_PHONE": "This phone number is already registered. Contact the coordinators to correct or update your registration.",
       "privacyConsentRequired": "You must accept the Privacy Policy to register.",
@@ -246,7 +297,7 @@
     "sections": [
       {
         "title": "1. Minimal Data Collection",
-        "body": "We collect only the information required to coordinate voluntary Fajr activities: name, department, selected location, phone number, language preference, and explicit consent timestamps."
+        "body": "We collect only the information required to coordinate voluntary Fajr activities: name, department, YKSG-2 Hall residence, optional floor number, phone number, language preference, and explicit consent timestamps."
       },
       {
         "title": "2. Strict Confidentiality",

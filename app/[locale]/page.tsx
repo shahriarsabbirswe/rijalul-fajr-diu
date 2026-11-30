@@ -25,6 +25,7 @@ export default async function HomePage({
     supabase
       .from('halls')
       .select('id, code, name_en, name_bn, name_ar')
+      .eq('code', 'YKSG-2')
       .eq('is_active', true)
       .order('code'),
     supabase
