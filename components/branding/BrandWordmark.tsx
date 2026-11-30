@@ -12,7 +12,8 @@ export function BrandWordmark({ locale, inverted = false }: BrandWordmarkProps) 
   return (
     <Link
       href={`/${locale}`}
-      className="group inline-flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-md"
+      prefetch={true}
+      className="group inline-flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-md transition-transform duration-100 active:scale-95"
       aria-label={`${brand.primaryBrandName} — ${brand.chapterLabel}`}
     >
       <span

@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createSupabasePublicClient } from '@/lib/supabase/public';
 import type { AppLocale } from '@/lib/i18n/brand';
+
+export const revalidate = 60;
 
 export default async function EventsPage({
   params,
@@ -10,7 +12,7 @@ export default async function EventsPage({
   const { locale } = await params;
   const typedLocale = locale as AppLocale;
   const t = await getTranslations({ locale: typedLocale, namespace: 'events' });
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
 
   const [{ data: announcements }, { data: events }] = await Promise.all([
     supabase

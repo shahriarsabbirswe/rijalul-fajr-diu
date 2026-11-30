@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ArrowRight } from 'lucide-react';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createSupabasePublicClient } from '@/lib/supabase/public';
 import { PrayerTimetableCard } from '@/components/shared/PrayerTimetableCard';
 import { getBrandConfig, type AppLocale } from '@/lib/i18n/brand';
+
+export const revalidate = 60;
 
 export default async function HomePage({
   params,
@@ -13,30 +15,28 @@ export default async function HomePage({
   const { locale } = await params;
   const typedLocale = locale as AppLocale;
   const t = await getTranslations({ locale: typedLocale });
-  const supabase = await createSupabaseServerClient();
+  const supabase = createSupabasePublicClient();
 
-  const { data: halls } = await supabase
-    .from('halls')
-    .select('id, code, name_en, name_bn, name_ar')
-    .eq('is_active', true)
-    .order('code');
-
-  const { data: prayerTimes } = halls?.length
-    ? await supabase.from('prayer_times').select('*').in('hall_id', halls.map((hall) => hall.id))
-    : { data: [] };
+  const [{ data: halls }, { data: prayerTimes }, { data: events }] = await Promise.all([
+    supabase
+      .from('halls')
+      .select('id, code, name_en, name_bn, name_ar')
+      .eq('is_active', true)
+      .order('code'),
+    supabase.from('prayer_times').select('*'),
+    supabase
+      .from('events')
+      .select('id, title_en, title_bn, title_ar, event_date, event_time, location_en, location_bn, location_ar')
+      .eq('is_published', true)
+      .in('status', ['planned', 'active'])
+      .order('event_date', { ascending: true })
+      .limit(3),
+  ]);
 
   const locations = (halls ?? []).map((hall) => ({
     ...hall,
     timetable: prayerTimes?.find((prayerTime) => prayerTime.hall_id === hall.id) ?? null,
   }));
-
-  const { data: events } = await supabase
-    .from('events')
-    .select('id, title_en, title_bn, title_ar, event_date, event_time, location_en, location_bn, location_ar')
-    .eq('is_published', true)
-    .in('status', ['planned', 'active'])
-    .order('event_date', { ascending: true })
-    .limit(3);
 
   const timetableLabels = {
     title: t('timetable.title'),
@@ -83,20 +83,23 @@ export default async function HomePage({
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href={`/${typedLocale}/join`}
-              className="inline-flex items-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-bold text-forest hover:bg-gold-muted transition-colors"
+              prefetch={true}
+              className="inline-flex items-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-bold text-forest hover:bg-gold-muted transition-colors duration-100 active:scale-95"
             >
               <span>{t('hero.ctaJoin')}</span>
               <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </Link>
             <Link
               href={`/${typedLocale}/activities`}
-              className="rounded-xl border border-gold/40 bg-forest-light px-5 py-3 text-sm font-semibold text-parchment hover:bg-olive/30 transition-colors"
+              prefetch={true}
+              className="rounded-xl border border-gold/40 bg-forest-light px-5 py-3 text-sm font-semibold text-parchment hover:bg-olive/30 transition-colors duration-100 active:scale-95"
             >
               {t('hero.ctaActivities')}
             </Link>
             <Link
               href={`/${typedLocale}/guidelines`}
-              className="rounded-xl px-4 py-3 text-sm font-semibold text-gold hover:underline"
+              prefetch={true}
+              className="rounded-xl px-4 py-3 text-sm font-semibold text-gold hover:underline transition-transform duration-100 active:scale-95"
             >
               {t('hero.ctaGuidelines')}
             </Link>
@@ -132,7 +135,8 @@ export default async function HomePage({
           </p>
           <Link
             href={`/${typedLocale}/activities`}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-olive hover:text-forest pt-1"
+            prefetch={true}
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-olive hover:text-forest pt-1 transition-transform duration-100 active:scale-95"
           >
             <span>{t('home.viewAllActivities')}</span>
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
@@ -146,7 +150,8 @@ export default async function HomePage({
           </p>
           <Link
             href={`/${typedLocale}/wake-up`}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-olive hover:text-forest pt-1"
+            prefetch={true}
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-olive hover:text-forest pt-1 transition-transform duration-100 active:scale-95"
           >
             <span>{t('home.learnWakeup')}</span>
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
@@ -185,7 +190,8 @@ export default async function HomePage({
           <p className="text-sm text-parchment/85">{t('home.joinBody')}</p>
           <Link
             href={`/${typedLocale}/join`}
-            className="inline-block rounded-xl bg-gold px-5 py-2.5 text-sm font-bold text-forest"
+            prefetch={true}
+            className="inline-block rounded-xl bg-gold px-5 py-2.5 text-sm font-bold text-forest transition-transform duration-100 active:scale-95"
           >
             {t('hero.ctaJoin')}
           </Link>
@@ -195,7 +201,8 @@ export default async function HomePage({
           <p className="text-sm text-forest/80">{t('home.contactBody')}</p>
           <Link
             href={`/${typedLocale}/contact`}
-            className="inline-block rounded-xl border border-forest px-5 py-2.5 text-sm font-bold text-forest hover:bg-parchment"
+            prefetch={true}
+            className="inline-block rounded-xl border border-forest px-5 py-2.5 text-sm font-bold text-forest hover:bg-parchment transition-transform duration-100 active:scale-95"
           >
             {t('nav.contact')}
           </Link>

@@ -46,9 +46,16 @@ export function PrayerTimetableCard({
   locale: AppLocale;
   labels: Record<string, string>;
 }) {
-  const [selectedLocationId, setSelectedLocationId] = useState(locations[0]?.id ?? '');
-  const selectedLocation = locations.find((location) => location.id === selectedLocationId);
+  const [selectedLocationCode, setSelectedLocationCode] = useState(locations[0]?.code ?? '');
+  const selectedLocation = locations.find((location) => location.code === selectedLocationCode);
   const timetable = selectedLocation?.timetable ?? null;
+
+  const selectLocation = (locationCode: string) => {
+    setSelectedLocationCode(locationCode);
+    const url = new URL(window.location.href);
+    url.searchParams.set('location', locationCode);
+    window.history.replaceState(window.history.state, '', url);
+  };
 
   if (!timetable) {
     return (
@@ -63,10 +70,10 @@ export function PrayerTimetableCard({
               <button
                 key={location.id}
                 type="button"
-                aria-pressed={selectedLocationId === location.id}
-                onClick={() => setSelectedLocationId(location.id)}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  selectedLocationId === location.id
+                aria-pressed={selectedLocationCode === location.code}
+                onClick={() => selectLocation(location.code)}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-transform duration-100 active:scale-95 ${
+                  selectedLocationCode === location.code
                     ? 'bg-forest text-gold'
                     : 'bg-parchment text-forest hover:bg-parchment-border'
                 }`}
@@ -122,10 +129,10 @@ export function PrayerTimetableCard({
           <button
             key={location.id}
             type="button"
-            aria-pressed={selectedLocationId === location.id}
-            onClick={() => setSelectedLocationId(location.id)}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-              selectedLocationId === location.id
+            aria-pressed={selectedLocationCode === location.code}
+            onClick={() => selectLocation(location.code)}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-transform duration-100 active:scale-95 ${
+              selectedLocationCode === location.code
                 ? 'bg-forest text-gold'
                 : 'bg-parchment text-forest hover:bg-parchment-border'
             }`}

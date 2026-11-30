@@ -1,6 +1,8 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { SUPPORTED_LOCALES, type AppLocale } from '@/lib/i18n/brand';
 
 const LOCALE_LABELS: Record<AppLocale, string> = {
@@ -11,20 +13,20 @@ const LOCALE_LABELS: Record<AppLocale, string> = {
 
 export function LocaleSwitcher({ currentLocale }: { currentLocale: AppLocale }) {
   const pathname = usePathname();
-  const router = useRouter();
+  const [optimisticLocale, setOptimisticLocale] = useState(currentLocale);
 
-  const handleSwitch = (nextLocale: AppLocale) => {
-    if (nextLocale === currentLocale) return;
+  useEffect(() => {
+    setOptimisticLocale(currentLocale);
+  }, [currentLocale]);
+
+  const localizedPath = (nextLocale: AppLocale) => {
     const segments = pathname.split('/').filter(Boolean);
     if (SUPPORTED_LOCALES.includes(segments[0] as AppLocale)) {
       segments[0] = nextLocale;
     } else {
       segments.unshift(nextLocale);
     }
-    const targetPath = `/${segments.join('/')}`;
-    document.cookie = `NEXT_LOCALE=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
-    router.push(targetPath);
-    router.refresh();
+    return `/${segments.join('/')}`;
   };
 
   return (
@@ -34,21 +36,25 @@ export function LocaleSwitcher({ currentLocale }: { currentLocale: AppLocale }) 
       className="inline-flex items-center rounded-lg border border-gold/30 bg-forest-light/60 p-0.5 text-xs font-medium"
     >
       {SUPPORTED_LOCALES.map((loc) => {
-        const isActive = loc === currentLocale;
+        const isActive = loc === optimisticLocale;
         return (
-          <button
+          <Link
             key={loc}
-            type="button"
-            onClick={() => handleSwitch(loc)}
-            aria-current={isActive ? 'true' : undefined}
-            className={`px-2.5 py-1 rounded-md transition-colors ${
+            href={localizedPath(loc)}
+            prefetch={true}
+            onClick={() => {
+              setOptimisticLocale(loc);
+              document.cookie = `NEXT_LOCALE=${loc}; path=/; max-age=31536000; SameSite=Lax`;
+            }}
+            aria-current={isActive ? 'page' : undefined}
+            className={`px-2.5 py-1 rounded-md transition-transform duration-100 active:scale-95 ${
               isActive
                 ? 'bg-gold text-forest font-semibold'
                 : 'text-parchment/85 hover:text-parchment'
             }`}
           >
             {LOCALE_LABELS[loc]}
-          </button>
+          </Link>
         );
       })}
     </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -13,6 +13,12 @@ export function Navbar({ locale }: { locale: AppLocale }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [optimisticHref, setOptimisticHref] = useState<string | null>(null);
+
+  useEffect(() => {
+    setOptimisticHref(null);
+    setOpen(false);
+  }, [pathname]);
 
   const links = [
     { href: `/${locale}`, label: t('home') },
@@ -30,12 +36,15 @@ export function Navbar({ locale }: { locale: AppLocale }) {
 
           <nav aria-label="Primary" className="hidden xl:flex items-center gap-1 text-sm whitespace-nowrap">
             {links.map((item) => {
-              const active = pathname === item.href;
+              const active = optimisticHref === item.href || (!optimisticHref && pathname === item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
+                  prefetch={true}
+                  onClick={() => setOptimisticHref(item.href)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`px-2.5 py-1.5 rounded-lg transition-transform duration-100 active:scale-95 whitespace-nowrap ${
                     active
                       ? 'bg-gold text-forest font-semibold'
                       : 'text-parchment/90 hover:bg-forest-light hover:text-parchment'
@@ -51,7 +60,8 @@ export function Navbar({ locale }: { locale: AppLocale }) {
             <LocaleSwitcher currentLocale={locale} />
             <Link
               href="/admin/login"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-gold/40 px-3 py-1.5 text-xs font-semibold text-gold hover:bg-forest-light"
+              prefetch={true}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-gold/40 px-3 py-1.5 text-xs font-semibold text-gold hover:bg-forest-light transition-transform duration-100 active:scale-95"
             >
               <Lock className="h-3.5 w-3.5" />
               <span>{t('coordinatorPortal')}</span>
@@ -61,7 +71,7 @@ export function Navbar({ locale }: { locale: AppLocale }) {
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label="Toggle Menu"
-              className="xl:hidden rounded-lg border border-gold/30 p-2 text-parchment hover:bg-forest-light"
+              className="xl:hidden rounded-lg border border-gold/30 p-2 text-parchment hover:bg-forest-light transition-transform duration-100 active:scale-95"
             >
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -76,9 +86,18 @@ export function Navbar({ locale }: { locale: AppLocale }) {
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setOpen(false)}
-                className={`px-3 py-2 rounded-lg ${
-                  pathname === item.href
+                prefetch={true}
+                onClick={() => {
+                  setOptimisticHref(item.href);
+                  setOpen(false);
+                }}
+                aria-current={
+                  optimisticHref === item.href || (!optimisticHref && pathname === item.href)
+                    ? 'page'
+                    : undefined
+                }
+                className={`px-3 py-2 rounded-lg transition-transform duration-100 active:scale-95 ${
+                  optimisticHref === item.href || (!optimisticHref && pathname === item.href)
                     ? 'bg-gold text-forest font-semibold'
                     : 'text-parchment/90 hover:bg-forest-light'
                 }`}
@@ -90,8 +109,9 @@ export function Navbar({ locale }: { locale: AppLocale }) {
           <div className="pt-2 border-t border-gold/20">
             <Link
               href="/admin/login"
+              prefetch={true}
               onClick={() => setOpen(false)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold transition-transform duration-100 active:scale-95"
             >
               <Lock className="h-3.5 w-3.5" />
               <span>{t('coordinatorPortal')}</span>

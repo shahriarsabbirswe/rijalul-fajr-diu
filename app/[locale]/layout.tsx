@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter, Noto_Sans_Bengali, Amiri } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
+import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { getBrandConfig, SUPPORTED_LOCALES, type AppLocale } from '@/lib/i18n/brand';
 import { Navbar } from '@/components/navigation/Navbar';
@@ -21,6 +21,10 @@ const amiri = Amiri({
   variable: '--font-amiri',
   display: 'swap',
 });
+
+export function generateStaticParams() {
+  return SUPPORTED_LOCALES.map((locale) => ({ locale }));
+}
 
 export async function generateMetadata({
   params,
@@ -60,8 +64,9 @@ export default async function LocaleLayout({
   }
 
   const typedLocale = locale as AppLocale;
+  setRequestLocale(typedLocale);
   const brand = getBrandConfig(typedLocale);
-  const messages = await getMessages();
+  const messages = await getMessages({ locale: typedLocale });
 
   return (
     <html
