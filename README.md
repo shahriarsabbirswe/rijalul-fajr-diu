@@ -54,6 +54,8 @@ Prerequisites: Node.js 20 or later, npm, and a Supabase project.
 
    Both methods remove legacy identifier columns, enforce unique registration phone numbers, apply the role policies and grants, and add the planned activity catalog. If duplicate registration phone numbers exist, resolve them privately first; the scripts do not delete or merge participant data.
 
+   If public prayer timetable reads return `42501` permission errors, run `supabase/fix_public_prayer_timetable_access.sql` in the Supabase SQL Editor to restore anonymous read grants and verified-only RLS policies.
+
 5. Create the first coordinator account:
 
    - Create and verify a user in **Supabase → Authentication → Users**.
