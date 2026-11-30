@@ -1,0 +1,42 @@
+import Link from 'next/link';
+import { getBrandConfig, type AppLocale } from '@/lib/i18n/brand';
+
+interface BrandWordmarkProps {
+  locale: AppLocale;
+  inverted?: boolean;
+}
+
+export function BrandWordmark({ locale, inverted = false }: BrandWordmarkProps) {
+  const brand = getBrandConfig(locale);
+
+  return (
+    <Link
+      href={`/${locale}`}
+      className="group inline-flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-md"
+      aria-label={`${brand.primaryBrandName} — ${brand.chapterLabel}`}
+    >
+      <span
+        aria-hidden="true"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gold/60 bg-forest-light text-gold font-bold text-sm"
+      >
+        RF
+      </span>
+      <div className="flex flex-col leading-tight">
+        <span
+          className={`text-base sm:text-lg font-bold tracking-tight ${
+            inverted ? 'text-parchment' : 'text-forest'
+          }`}
+        >
+          {brand.primaryBrandName}
+        </span>
+        <span
+          className={`w-fit rounded-full border border-gold/40 px-2 py-0.5 text-[10px] sm:text-xs font-extrabold tracking-wider uppercase whitespace-nowrap ${
+            inverted ? 'text-gold' : 'text-olive'
+          }`}
+        >
+          {brand.chapterLabel}
+        </span>
+      </div>
+    </Link>
+  );
+}

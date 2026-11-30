@@ -1,0 +1,240 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "activities": "Activities",
+    "wakeup": "Wake-Up System",
+    "guidelines": "Guidelines",
+    "roadmap": "Roadmap",
+    "events": "Events",
+    "join": "Join Us",
+    "contact": "Contact",
+    "privacy": "Privacy Policy",
+    "coordinatorPortal": "Coordinator Portal"
+  },
+  "hero": {
+    "title": "RIJALUL FAJR",
+    "subtitle": "Men of Fajr",
+    "tagline": "Rise Together. Pray Together. Grow Together.",
+    "description": "A student-led DIU Chapter initiative encouraging Fajr prayer, brotherhood, Islamic learning, and personal development.",
+    "ctaJoin": "Join the Initiative",
+    "ctaActivities": "Explore Activities",
+    "ctaGuidelines": "Read Guidelines"
+  },
+  "timetable": {
+    "title": "Prayer Timetable",
+    "location": "Prayer timetable location",
+    "notConfiguredYet": "The prayer timetable has not been published yet. Authorized coordinators update this schedule from the dashboard.",
+    "verified": "Verified Schedule",
+    "unverifiedWarning": "Unverified — Confirm at Mosque",
+    "fajrStart": "Fajr Start Time",
+    "fajrJamaat": "Fajr Jamaat Time",
+    "zuhr": "Zuhr",
+    "asr": "Asr",
+    "maghrib": "Maghrib",
+    "isha": "Isha",
+    "lastUpdated": "Last updated"
+  },
+  "home": {
+    "introHeading": "About the Initiative",
+    "introBody": "RIJALUL FAJR is a voluntary, non-political, non-profit Islamic faith-based and personal-development initiative for the DIU student community.",
+    "coreActivitiesHeading": "Core Activities",
+    "viewAllActivities": "View All Activities",
+    "wakeupHeading": "Wake-Up Buddy System",
+    "wakeupBody": "Peer-to-peer morning reminders operated strictly through mutual consent, floor alignment, and full-room privacy rules. Participant phone numbers and room details are never published.",
+    "learnWakeup": "Learn How It Works",
+    "eventsHeading": "Upcoming Events",
+    "noEventsYet": "No upcoming events are scheduled right now. Check back soon for future DIU Chapter activities.",
+    "joinHeading": "Ready to Rise Together?",
+    "joinBody": "Open registration is available to interested DIU students. Basic participation requires no invitation.",
+    "contactHeading": "Questions or Feedback?",
+    "contactBody": "Connect in person at a participating mosque after Fajr or Maghrib, or send a confidential message via our contact form."
+  },
+  "faq": {
+    "heading": "Frequently Asked Questions",
+    "subtitle": "Quick answers about locations, prayer times, and participation.",
+    "question1": "What is RIJALUL FAJR — DIU CHAPTER?",
+    "answer1": "It is a voluntary, non-political, student-led initiative across DIU halls and Central Mosque that encourages Fajr prayer, brotherhood, and personal growth.",
+    "question2": "How do I check prayer times for my specific hall or mosque?",
+    "answer2": "Use the Location Switcher on the home page timetable to choose YKSG-1, YKSG-2, YKSG-3, or DIU Central Mosque and view that location's published schedule.",
+    "question3": "How does the Wake-Up Buddy Call system work, and what does “Not Interested” mean?",
+    "answer3": "Callers volunteer to call up to three Seekers before Fajr. Matching is within the same hall and prioritizes the same floor. Both means you can call and receive calls. Not Interested excludes you from wake-up calls while keeping you welcome in Fajr circles and events.",
+    "question4": "Are my phone number and personal details kept private?",
+    "answer4": "Yes. A Student ID is not required. Phone numbers and room details are never published publicly; only authorized coordinators can access contact details for consented wake-up coordination.",
+    "question5": "Can coordinators knock on room doors for Fajr?",
+    "answer5": "Only when 100% of the room's occupants have explicitly consented and there are zero objections. Otherwise, reminders are strictly by phone call or message."
+  },
+  "about": {
+    "heading": "About RIJALUL FAJR",
+    "linguisticNote": "Linguistic Reference: The name comes from the Arabic phrase «رجال الفجر» (Rijalul Fajr), meaning 'Men of Fajr' — symbolizing consistency in dawn prayer and moral character.",
+    "nonPoliticalTitle": "Independent & Non-Political Notice",
+    "nonPoliticalBody": "RIJALUL FAJR is an independent, voluntary student community initiative. It is not officially operated, registered, or endorsed by Daffodil International University.",
+    "visionTitle": "Vision",
+    "visionBody": "To nurture a Fajr-centered, ethical, and disciplined student generation connected to the mosque and beneficial to society.",
+    "missionTitle": "Mission",
+    "missionBody": "To encourage congregational Fajr prayer, authentic Quran and Sunnah learning, mutual brotherhood, and personal growth among DIU students.",
+    "valuesTitle": "Core Values",
+    "values": [
+      "Ikhlas (Sincerity): Acting solely for the pleasure of Allah.",
+      "Istiqamah (Consistency): Valuing steady daily habits over temporary enthusiasm.",
+      "Ukhwah (Brotherhood): Supporting one another with kindness and respect.",
+      "Hikmah (Wisdom): Encouraging gently without shame, coercion, or public judgment.",
+      "Discipline: Respecting time, quiet hours, and academic excellence."
+    ]
+  },
+  "activities": {
+    "heading": "Activities & Programs",
+    "subtitle": "Active pilot initiatives are clearly separated from planned future activities.",
+    "coreLabel": "Core Activities",
+    "futureLabel": "Future Activities",
+    "emptyState": "Activities are currently being configured by coordinators. Please check back shortly.",
+    "statuses": {
+      "planned": "Planned",
+      "active": "Active",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    }
+  },
+  "wakeup": {
+    "heading": "Wake-Up Buddy System",
+    "subtitle": "Privacy-conscious morning coordination built on explicit mutual consent.",
+    "callerTitle": "I Can Wake Others",
+    "callerDesc": "Volunteer to place a brief pre-Fajr reminder call to up to 3 consented seekers.",
+    "seekerTitle": "I Need a Wake-Up Call",
+    "seekerDesc": "Request a scheduled pre-Fajr reminder call from a verified peer volunteer.",
+    "bothTitle": "Both",
+    "bothDesc": "Receive a wake-up call and help call paired peers once awake.",
+    "roomPolicyTitle": "Strict Room Knocking Policy",
+    "roomPolicyRules": [
+      "Never knock on a room door if any occupant has not explicitly consented.",
+      "Gentle knocking is permitted only when 100% of that room's occupants have explicitly consented.",
+      "If even one roommate objects or has not consented, use personal phone calls or messages only.",
+      "Never enter anyone's room without permission.",
+      "Room consent records remain strictly private to authorized Wake-Up Coordinators."
+    ]
+  },
+  "guidelines": {
+    "heading": "Community Guidelines",
+    "subtitle": "Voluntary participation, mutual respect, and personal boundaries.",
+    "rules": [
+      "Participation is 100% voluntary; optional community activities are never treated as religious obligations.",
+      "Treat every student with respect; never shame, mock, or judge anyone for missing Fajr.",
+      "Maintain strict silence in the mosque, corridors, and near rooms during early morning hours.",
+      "Never share another participant's phone number, Student ID, room number, or attendance record.",
+      "Obtain explicit permission before capturing or sharing any photo or video.",
+      "Keep all discussions welcoming, constructive, and strictly non-political."
+    ]
+  },
+  "roadmap": {
+    "heading": "Future Roadmap",
+    "subtitle": "Stage 1 is currently active; Stages 2–5 are proposed future phases.",
+    "stages": [
+      {
+        "badge": "Active Pilot",
+        "title": "Stage 1 — Initial DIU Chapter Pilot",
+        "desc": "The initiative began with a residential student pilot and is growing to serve multiple DIU locations."
+      },
+      {
+        "badge": "Proposed",
+        "title": "Stage 2 — Evaluation & Refinement",
+        "desc": "Review participant feedback and privacy safeguards before scaling."
+      },
+      {
+        "badge": "Proposed",
+        "title": "Stage 3 — Other DIU Halls",
+        "desc": "Extend voluntary coordination to additional residential halls upon readiness."
+      },
+      {
+        "badge": "Proposed",
+        "title": "Stage 4 — Wider DIU Campus",
+        "desc": "Connect interested students and faculty around campus prayer spaces."
+      },
+      {
+        "badge": "Proposed",
+        "title": "Stage 5 — Local Community",
+        "desc": "Collaborate with neighborhood youth and local mosques around Daffodil Smart City."
+      }
+    ]
+  },
+  "events": {
+    "heading": "Events & Announcements",
+    "announcementsTitle": "Announcements",
+    "noAnnouncements": "No public announcements posted yet.",
+    "eventsTitle": "Scheduled Events",
+    "noEvents": "No events published yet."
+  },
+  "join": {
+    "heading": "Join the Initiative",
+    "subtitle": "Open registration for interested DIU students. Your personal details remain private.",
+    "fullName": "Full Name",
+    "department": "Department",
+    "hall": "Hall",
+    "floorNumber": "Floor Number (Optional)",
+    "phoneNumber": "Phone Number (BD 11-digit)",
+    "preferredLanguage": "Preferred Language",
+    "participationPreference": "Participation Preference",
+    "regular": "Regular Participant",
+    "volunteer": "Volunteer",
+    "both": "Both",
+    "wakeupPreference": "Wake-Up Buddy Preference",
+    "caller": "I Can Wake Others",
+    "seeker": "I Need a Wake-Up Call",
+    "wakeupBoth": "Both",
+    "none": "Not Interested",
+    "privacyConsent": "I agree to the Privacy Policy and Community Guidelines. I understand my personal data will remain confidential.",
+    "wakeupConsent": "I separately consent to Wake-Up Buddy coordination (contact details are shared only after mutual consent).",
+    "submit": "Submit Registration",
+    "submitting": "Submitting...",
+    "successTitle": "Registration Confirmed",
+    "successBody": "Your registration has been recorded privately. Keep your Reference ID for future inquiries:",
+    "errors": {
+      "nameMin": "Please enter your full name.",
+      "departmentRequired": "Please enter your department.",
+      "hallRequired": "Please select a hall.",
+      "phoneInvalid": "Enter a valid 11-digit Bangladesh mobile number (e.g., 017XXXXXXXX).",
+      "privacyConsentRequired": "You must accept the Privacy Policy to register.",
+      "wakeupConsentRequired": "Please confirm separate Wake-Up Buddy consent for your selected preference.",
+      "RATE_LIMITED": "Too many attempts. Please wait a few minutes and try again.",
+      "REGISTRATION_CLOSED": "Registration is currently paused by coordinators.",
+      "SERVER_ERROR": "Unable to complete registration right now. Please try again."
+    }
+  },
+  "contact": {
+    "heading": "Contact & Feedback",
+    "subtitle": "Reach coordinators at a participating mosque or send a confidential message below.",
+    "mosqueTitle": "In-Person Mosque Meetings",
+    "mosqueBody": "Speak with student coordinators after Fajr Jamaat or Maghrib at your participating location.",
+    "formTitle": "Send Feedback or Data Request",
+    "category": "Category",
+    "suggestion": "Suggestion",
+    "question": "Question",
+    "wakeupSupport": "Wake-Up Support / Pause Request",
+    "privacyRequest": "Privacy / Data Deletion Request",
+    "anonymous": "Submit anonymously",
+    "senderName": "Your Name (Optional)",
+    "message": "Message",
+    "send": "Send Message",
+    "sentSuccess": "Thank you. Your message has been received by the coordinators."
+  },
+  "privacy": {
+    "heading": "Privacy Policy & Data Retention",
+    "sections": [
+      {
+        "title": "1. Minimal Data Collection",
+        "body": "We collect only the information required to coordinate voluntary Fajr activities: name, department, selected location, phone number, language preference, and explicit consent timestamps."
+      },
+      {
+        "title": "2. Strict Confidentiality",
+        "body": "Participant directories, phone numbers, room consent records, and buddy matches are never published publicly."
+      },
+      {
+        "title": "3. Consent Withdrawal & Deletion",
+        "body": "You may withdraw Wake-Up consent, pause participation, or request permanent deletion of your data at any time via the Contact page."
+      }
+    ]
+  },
+  "footer": {
+    "disclaimer": "RIJALUL FAJR is an independent, voluntary, non-political student initiative and is not officially operated or endorsed by Daffodil International University.",
+    "rights": "All rights reserved."
+  }
+}

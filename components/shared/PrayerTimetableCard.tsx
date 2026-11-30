@@ -1,0 +1,174 @@
+'use client';
+
+import { useState } from 'react';
+import { formatInTimeZone } from 'date-fns-tz';
+import { AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
+import type { AppLocale } from '@/lib/i18n/brand';
+
+export interface PrayerTimetableRecord {
+  hall_id: string;
+  fajr_start_time: string | null;
+  fajr_jamaat_time: string | null;
+  zuhr_time: string | null;
+  asr_time: string | null;
+  maghrib_note_en: string | null;
+  maghrib_note_bn: string | null;
+  maghrib_note_ar: string | null;
+  isha_time: string | null;
+  verification_status: 'unverified' | 'verified';
+  updated_at: string;
+}
+
+export interface PrayerTimetableLocation {
+  id: string;
+  code: string;
+  name_en: string;
+  name_bn: string;
+  name_ar: string;
+  timetable: PrayerTimetableRecord | null;
+}
+
+function formatTime12h(timeValue: string | null): string {
+  if (!timeValue) return '—';
+  const [hoursStr, minutesStr] = timeValue.split(':');
+  const h = Number(hoursStr);
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  const hour12 = h % 12 || 12;
+  return `${hour12}:${minutesStr} ${suffix}`;
+}
+
+export function PrayerTimetableCard({
+  locations,
+  locale,
+  labels,
+}: {
+  locations: PrayerTimetableLocation[];
+  locale: AppLocale;
+  labels: Record<string, string>;
+}) {
+  const [selectedLocationId, setSelectedLocationId] = useState(locations[0]?.id ?? '');
+  const selectedLocation = locations.find((location) => location.id === selectedLocationId);
+  const timetable = selectedLocation?.timetable ?? null;
+
+  if (!timetable) {
+    return (
+      <section className="rounded-2xl border border-parchment-border bg-white p-6 shadow-sm">
+        <div className="flex items-center gap-2 text-forest font-bold">
+          <Clock className="h-5 w-5 text-olive" />
+          <h2>{labels.title}</h2>
+        </div>
+        {locations.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={labels.location}>
+            {locations.map((location) => (
+              <button
+                key={location.id}
+                type="button"
+                aria-pressed={selectedLocationId === location.id}
+                onClick={() => setSelectedLocationId(location.id)}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  selectedLocationId === location.id
+                    ? 'bg-forest text-gold'
+                    : 'bg-parchment text-forest hover:bg-parchment-border'
+                }`}
+              >
+                {locale === 'bn' ? location.name_bn : locale === 'ar' ? location.name_ar : location.name_en}
+              </button>
+            ))}
+          </div>
+        )}
+        <p className="mt-3 text-sm text-forest/75 leading-relaxed">
+          {labels.notConfiguredYet}
+        </p>
+      </section>
+    );
+  }
+
+  const isVerified = timetable.verification_status === 'verified';
+  const updatedDhaka = formatInTimeZone(
+    new Date(timetable.updated_at),
+    'Asia/Dhaka',
+    'dd MMM yyyy, hh:mm a'
+  );
+
+  const maghribNote =
+    locale === 'bn'
+      ? timetable.maghrib_note_bn
+      : locale === 'ar'
+      ? timetable.maghrib_note_ar
+      : timetable.maghrib_note_en;
+
+  return (
+    <section className="rounded-2xl border border-parchment-border bg-white p-6 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-bold text-forest">{labels.title}</h2>
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+            isVerified
+              ? 'bg-olive/15 text-forest'
+              : 'bg-amber-100 text-amber-900'
+          }`}
+        >
+          {isVerified ? (
+            <CheckCircle2 className="h-3.5 w-3.5" />
+          ) : (
+            <AlertTriangle className="h-3.5 w-3.5" />
+          )}
+          {isVerified ? labels.verified : labels.unverifiedWarning}
+        </span>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={labels.location}>
+        {locations.map((location) => (
+          <button
+            key={location.id}
+            type="button"
+            aria-pressed={selectedLocationId === location.id}
+            onClick={() => setSelectedLocationId(location.id)}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+              selectedLocationId === location.id
+                ? 'bg-forest text-gold'
+                : 'bg-parchment text-forest hover:bg-parchment-border'
+            }`}
+          >
+            {locale === 'bn' ? location.name_bn : locale === 'ar' ? location.name_ar : location.name_en}
+          </button>
+        ))}
+      </div>
+
+      <dl className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+        <div className="rounded-xl bg-parchment p-3">
+          <dt className="text-xs text-forest/70">{labels.fajrStart}</dt>
+          <dd className="mt-1 font-semibold text-forest" dir="ltr">
+            {formatTime12h(timetable.fajr_start_time)}
+          </dd>
+        </div>
+        <div className="rounded-xl bg-forest text-parchment p-3">
+          <dt className="text-xs text-gold">{labels.fajrJamaat}</dt>
+          <dd className="mt-1 font-bold" dir="ltr">
+            {formatTime12h(timetable.fajr_jamaat_time)}
+          </dd>
+        </div>
+        <div className="rounded-xl bg-parchment p-3">
+          <dt className="text-xs text-forest/70">{labels.zuhr}</dt>
+          <dd className="mt-1 font-semibold" dir="ltr">{formatTime12h(timetable.zuhr_time)}</dd>
+        </div>
+        <div className="rounded-xl bg-parchment p-3">
+          <dt className="text-xs text-forest/70">{labels.asr}</dt>
+          <dd className="mt-1 font-semibold" dir="ltr">{formatTime12h(timetable.asr_time)}</dd>
+        </div>
+        <div className="rounded-xl bg-parchment p-3">
+          <dt className="text-xs text-forest/70">{labels.maghrib}</dt>
+          <dd className="mt-1 font-semibold">{maghribNote ?? '—'}</dd>
+        </div>
+        <div className="rounded-xl bg-parchment p-3">
+          <dt className="text-xs text-forest/70">{labels.isha}</dt>
+          <dd className="mt-1 font-semibold" dir="ltr">{formatTime12h(timetable.isha_time)}</dd>
+        </div>
+      </dl>
+
+      <p className="mt-4 text-xs text-forest/65">
+        {labels.lastUpdated}: {updatedDhaka} (Asia/Dhaka)
+      </p>
+    </section>
+  );
+}
