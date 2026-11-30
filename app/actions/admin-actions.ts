@@ -71,6 +71,12 @@ export async function upsertPrayerTimetable(formData: FormData) {
     throw new Error(error.message);
   }
 
+  revalidatePath('/[locale]', 'page');
+  revalidatePath('/en');
+  revalidatePath('/bn');
+  revalidatePath('/ar');
+  revalidatePath('/admin/dashboard');
+
   await recordAuditLog({
     actorId: admin.userId,
     actorRole: admin.role,
@@ -78,11 +84,6 @@ export async function upsertPrayerTimetable(formData: FormData) {
     targetTable: 'prayer_times',
     metadata: { locationCode, verificationStatus, fajrJamaatTime },
   });
-
-  revalidatePath('/en');
-  revalidatePath('/bn');
-  revalidatePath('/ar');
-  revalidatePath('/admin/dashboard');
 }
 
 export async function createHall(formData: FormData) {

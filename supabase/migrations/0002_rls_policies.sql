@@ -41,7 +41,7 @@ ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 
 -- HALLS
 CREATE POLICY "Public read active halls" ON public.halls
-  FOR SELECT USING (is_active = TRUE);
+  FOR SELECT TO anon, authenticated USING (is_active = TRUE);
 CREATE POLICY "Super Admin & Coordinator manage halls" ON public.halls
   FOR ALL USING (public.has_any_role(ARRAY['super_admin', 'coordinator']::public.admin_role_type[]));
 
@@ -98,8 +98,17 @@ CREATE POLICY "Authorized manage announcements" ON public.announcements
   FOR ALL USING (public.has_any_role(ARRAY['super_admin', 'coordinator', 'content_manager']::public.admin_role_type[]));
 
 -- PRAYER TIMES
-CREATE POLICY "Public read prayer_times" ON public.prayer_times
-  FOR SELECT USING (TRUE);
+CREATE POLICY "Public read verified prayer_times" ON public.prayer_times
+  FOR SELECT TO anon, authenticated
+  USING (
+    verification_status = 'verified'
+    AND EXISTS (
+      SELECT 1
+      FROM public.halls AS h
+      WHERE h.id = prayer_times.hall_id
+        AND h.is_active = TRUE
+    )
+  );
 CREATE POLICY "Authorized update prayer_times" ON public.prayer_times
   FOR ALL USING (public.has_any_role(ARRAY['super_admin', 'coordinator']::public.admin_role_type[]));
 

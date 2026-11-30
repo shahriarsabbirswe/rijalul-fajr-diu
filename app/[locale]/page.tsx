@@ -27,7 +27,12 @@ export default async function HomePage({
       .select('id, code, name_en, name_bn, name_ar')
       .eq('is_active', true)
       .order('code'),
-    supabase.from('prayer_times').select('*'),
+    supabase
+      .from('prayer_times')
+      .select(
+        'hall_id, fajr_start_time, fajr_jamaat_time, zuhr_time, asr_time, maghrib_note_en, maghrib_note_bn, maghrib_note_ar, isha_time, verification_status, updated_at'
+      )
+      .eq('verification_status', 'verified'),
     supabase
       .from('events')
       .select('id, title_en, title_bn, title_ar, event_date, event_time, location_en, location_bn, location_ar')

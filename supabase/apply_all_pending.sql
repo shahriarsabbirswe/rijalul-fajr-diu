@@ -772,7 +772,7 @@ DROP POLICY IF EXISTS "Public read active halls" ON public.halls;
 DROP POLICY IF EXISTS "Super Admin manage halls" ON public.halls;
 DROP POLICY IF EXISTS "Super Admin & Coordinator manage halls" ON public.halls;
 CREATE POLICY "Public read active halls" ON public.halls
-  FOR SELECT USING (is_active = TRUE);
+  FOR SELECT TO anon, authenticated USING (is_active = TRUE);
 CREATE POLICY "Super Admin & Coordinator manage halls" ON public.halls
   FOR ALL
   USING (public.has_any_role(ARRAY['super_admin', 'coordinator']::public.admin_role_type[]))
@@ -864,9 +864,19 @@ CREATE POLICY "Authorized manage announcements" ON public.announcements
   WITH CHECK (public.has_any_role(ARRAY['super_admin', 'coordinator', 'content_manager']::public.admin_role_type[]));
 
 DROP POLICY IF EXISTS "Public read prayer_times" ON public.prayer_times;
+DROP POLICY IF EXISTS "Public read verified prayer_times" ON public.prayer_times;
 DROP POLICY IF EXISTS "Authorized update prayer_times" ON public.prayer_times;
-CREATE POLICY "Public read prayer_times" ON public.prayer_times
-  FOR SELECT USING (TRUE);
+CREATE POLICY "Public read verified prayer_times" ON public.prayer_times
+  FOR SELECT TO anon, authenticated
+  USING (
+    verification_status = 'verified'
+    AND EXISTS (
+      SELECT 1
+      FROM public.halls AS h
+      WHERE h.id = prayer_times.hall_id
+        AND h.is_active = TRUE
+    )
+  );
 CREATE POLICY "Authorized update prayer_times" ON public.prayer_times
   FOR ALL
   USING (public.has_any_role(ARRAY['super_admin', 'coordinator']::public.admin_role_type[]))
