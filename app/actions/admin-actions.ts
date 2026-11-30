@@ -133,12 +133,42 @@ export async function upsertRoomConsent(formData: FormData) {
   const admin = await requireAdminRole(['super_admin', 'wakeup_coordinator']);
   const supabase = await createSupabaseServerClient();
 
-  const hallId = String(formData.get('hallId') || '');
+  const hallId = String(formData.get('hallId') || '').trim();
   const roomNumber = String(formData.get('roomNumber') || '').trim();
-  const floorNumber = Number(formData.get('floorNumber') || 1);
-  const totalOccupants = Number(formData.get('totalOccupants') || 1);
-  const consentedOccupants = Number(formData.get('consentedOccupants') || 0);
-  const objectionCount = Number(formData.get('objectionCount') || 0);
+  const parseInteger = (field: string, minimum: number, maximum: number) => {
+    const raw = formData.get(field);
+    if (typeof raw !== 'string' || !/^\d+$/.test(raw)) {
+      throw new Error(`Provide a valid value for ${field}.`);
+    }
+
+    const value = Number(raw);
+    if (!Number.isInteger(value) || value < minimum || value > maximum) {
+      throw new Error(`The value for ${field} is outside the allowed range.`);
+    }
+    return value;
+  };
+  const floorNumber = parseInteger('floorNumber', 1, 25);
+  const totalOccupants = parseInteger('totalOccupants', 1, 12);
+  const consentedOccupants = parseInteger('consentedOccupants', 0, totalOccupants);
+  const objectionCount = parseInteger('objectionCount', 0, totalOccupants);
+
+  if (!hallId || !roomNumber || roomNumber.length > 20) {
+    throw new Error('Provide an active location and a valid room number.');
+  }
+
+  const { data: activeHall, error: hallError } = await supabase
+    .from('halls')
+    .select('id')
+    .eq('id', hallId)
+    .eq('is_active', true)
+    .maybeSingle();
+
+  if (hallError) {
+    throw new Error(hallError.message);
+  }
+  if (!activeHall) {
+    throw new Error('The selected location is unavailable.');
+  }
 
   const { error } = await supabase.from('room_consents').upsert(
     {
@@ -181,7 +211,7 @@ export async function createBuddyMatch(formData: FormData) {
 
   const { data: requests, error: requestError } = await supabase
     .from('wakeup_requests')
-    .select('registration_id, role_preference')
+    .select('registration_id, role_preference, max_seekers')
     .in('registration_id', [callerRegistrationId, seekerRegistrationId])
     .eq('status', 'active')
     .eq('consent_granted', true);
@@ -216,6 +246,19 @@ export async function createBuddyMatch(formData: FormData) {
     !['seeker', 'both'].includes(seekerRequest.role_preference)
   ) {
     throw new Error('Both participants must have an active, consented wake-up request.');
+  }
+
+  const { count: assignedCount, error: assignedCountError } = await supabase
+    .from('buddy_matches')
+    .select('id', { count: 'exact', head: true })
+    .eq('caller_registration_id', callerRegistrationId)
+    .in('status', ['pending', 'awaiting_consent', 'active']);
+
+  if (assignedCountError) {
+    throw new Error(assignedCountError.message);
+  }
+  if ((assignedCount ?? 0) >= Math.min(3, callerRequest.max_seekers)) {
+    throw new Error('This caller has reached the maximum number of assigned seekers.');
   }
 
   const { data, error } = await supabase

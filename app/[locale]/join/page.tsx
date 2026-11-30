@@ -13,10 +13,15 @@ export default async function JoinPage({
   const t = await getTranslations({ locale: typedLocale, namespace: 'join' });
   const supabase = await createSupabaseServerClient();
 
-  const { data: halls } = await supabase
+  const { data: halls, error } = await supabase
     .from('halls')
     .select('id, code, name_en, name_bn, name_ar')
-    .eq('is_active', true);
+    .eq('is_active', true)
+    .order('code');
+
+  if (error) {
+    throw new Error(`Unable to load registration locations: ${error.message}`);
+  }
 
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-10 space-y-6">

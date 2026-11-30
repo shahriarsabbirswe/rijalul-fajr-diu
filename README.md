@@ -1,36 +1,119 @@
-# RIJALUL FAJR (رجال الفجر) — DIU CHAPTER
+# RIJALUL FAJR — DIU CHAPTER
 
-A multilingual (`English`, `বাংলা`, `العربية` with true RTL), privacy-first web application built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **next-intl**, and **Supabase (PostgreSQL + Auth + RLS)** for the voluntary, non-political RIJALUL FAJR DIU Chapter initiative across multiple DIU locations.
+A multilingual Next.js and Supabase web application for a voluntary, non-political student initiative. The current scope is **Stage 1 — YKSG-2 Hall Pilot**; the site does not claim official DIU endorsement or current operation across other halls or the Central Mosque.
 
-## Local Development in VS Code
+## Technology
 
-1. **Extract & Open Folder:** Extract `rijalul-fajr-diu.zip` and open the `rijalul-fajr-diu` folder in VS Code.
-2. **Install Dependencies:**
-   ```bash
+- Next.js App Router, React, TypeScript, and Tailwind CSS
+- `next-intl` locales: English (`/en`), Bangla (`/bn`), and Arabic (`/ar`, RTL)
+- Supabase PostgreSQL, Auth, and Row Level Security (RLS)
+- Public read-only pages use 60-second ISR. Prayer locations switch locally and show only active locations with verified schedules.
+
+## Public Routes
+
+- `/[locale]` — Home, verified prayer timetable, hadith, and FAQ
+- `/[locale]/about` — Initiative overview and institutional-boundary notice
+- `/[locale]/activities` — Core and future activities, with unstarted activities marked Planned
+- `/[locale]/wake-up` — Consent, request, privacy, and room-knocking guidance
+- `/[locale]/guidelines` — Community guidelines
+- `/[locale]/roadmap` — Five-stage pilot and expansion roadmap
+- `/[locale]/events` — Published Supabase events and announcements, with honest empty states
+- `/[locale]/join` — Registration for active locations
+- `/[locale]/contact` — Feedback and correction, withdrawal, and Wake-Up support requests
+- `/[locale]/privacy` — Privacy, Wake-Up consent, and room policies
+
+## Local Setup
+
+Prerequisites: Node.js 20 or later, npm, and a Supabase project.
+
+1. Install packages:
+
+   ```powershell
    npm install
    ```
-3. **Configure Environment Variables:**
-   Copy `.env.example` to `.env.local` and fill in your Supabase URL, Anon Key, and Service Role Key:
-   ```bash
-   cp .env.example .env.local
+
+2. Copy `.env.example` to `.env.local`:
+
+   ```powershell
+   Copy-Item .env.example .env.local
    ```
-4. **Apply Database Migrations in Supabase:**
-   Run `supabase/migrations/0001_initial_schema.sql`, `supabase/migrations/0002_rls_policies.sql`, and `supabase/migrations/0003_multi_location_privacy_and_wakeup.sql` in order in your Supabase SQL Editor.
-5. **Create First Super Admin:**
-   - Create a verified user in **Supabase → Authentication → Users**.
-   - Run the following SQL with that user's UUID:
+
+3. Set the environment values in `.env.local`:
+
+   - `NEXT_PUBLIC_SITE_URL`
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+
+   The service-role key is server-only. Never prefix it with `NEXT_PUBLIC_`, use it in a Client Component, or commit `.env.local`.
+
+4. Apply the SQL migrations in order in the Supabase SQL Editor:
+
+   1. `supabase/migrations/0001_initial_schema.sql`
+   2. `supabase/migrations/0002_rls_policies.sql`
+   3. `supabase/migrations/0003_multi_location_privacy_and_wakeup.sql`
+   4. `supabase/migrations/0004_pilot_scope_and_registration_privacy.sql`
+   5. `supabase/migrations/0005_dashboard_role_policies.sql`
+
+   The final migration removes any legacy identifier columns, enforces unique registration phone numbers, and adds the requested planned activity catalog. If an existing database has duplicate registration phone numbers, resolve those records privately before creating the unique index; the migration intentionally does not delete or merge participant data.
+
+5. Create the first coordinator account:
+
+   - Create and verify a user in **Supabase → Authentication → Users**.
+   - Use that user's UUID and verified account details in the SQL below:
+
      ```sql
      INSERT INTO public.profiles (id, full_name, email, preferred_locale)
-     VALUES ('<USER-UUID>', 'Lead Coordinator', 'admin@example.com', 'en');
+     VALUES ('<AUTH-USER-UUID>', '<COORDINATOR-NAME>', '<VERIFIED-USER-EMAIL>', 'en');
 
      INSERT INTO public.admin_roles (user_id, role, is_active)
-     VALUES ('<USER-UUID>', 'super_admin', TRUE);
+     VALUES ('<AUTH-USER-UUID>', 'super_admin', TRUE);
      ```
-6. **Start Dev Server:**
-   ```bash
+
+   Do not create shared or demo credentials. Assign only the minimum required role to each coordinator.
+
+6. Start the development server:
+
+   ```powershell
    npm run dev
    ```
-   Visit `http://localhost:3000/en`, `http://localhost:3000/bn`, `http://localhost:3000/ar`, or `http://localhost:3000/admin/login`.
 
-## Using GitHub Copilot in VS Code
-This repository includes `.github/copilot-instructions.md` so GitHub Copilot automatically respects locale-aware branding (`রিজালুল ফজর` in Bangla without Arabic override), true RTL layout rules, zero fake seed data, and Supabase RLS security boundaries as you expand dashboard modules.
+   Open `http://localhost:3000/en`, `/bn`, or `/ar`. The protected portal is at `/admin/login`.
+
+## Roles and Privacy
+
+The dashboard checks roles server-side and applies the same module permissions through RLS:
+
+- `super_admin`
+- `coordinator`
+- `wakeup_coordinator`
+- `content_manager`
+
+Participant contact details and room-consent records are limited to authorized dashboard modules. They are never published on public pages. Door knocking is prohibited unless every room occupant has explicitly consented and there are zero objections; entering rooms is prohibited.
+
+## Vercel Deployment
+
+1. Push the application to a private or public Git repository according to the project's privacy needs and import it into Vercel.
+2. Configure all four environment variables in the Vercel project settings. Keep the service-role key server-only and configure it for Production and any authorized preview environments only.
+3. Apply the Supabase migrations before promoting the deployment.
+4. Set `NEXT_PUBLIC_SITE_URL` to the canonical production origin, redeploy, and verify localized routes, Auth redirects, RLS-protected dashboard modules, and the public empty states.
+5. Do not use production participant data in preview deployments.
+
+## Verification Checklist
+
+Run before deployment:
+
+```powershell
+npx tsc --noEmit
+npm run build
+```
+
+Also verify:
+
+- English, Bangla, and Arabic branding; Arabic `lang`/`dir` and font rendering
+- Locale switching preserves the current public route
+- Only active locations with verified prayer schedules appear publicly; prayer times use `Asia/Dhaka`
+- Registration rejects invalid or duplicate phone numbers and defaults to YKSG-2 when it is active
+- An empty events table produces an empty state, not sample events or counts
+- Each dashboard role sees only modules it is authorized to access
+- Wake-Up consent can be paused or withdrawn, and room privacy rules remain visible

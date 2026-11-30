@@ -70,7 +70,6 @@ CREATE TABLE public.registrations (
     'RF-' || TO_CHAR(NOW() AT TIME ZONE 'Asia/Dhaka', 'YYYY') || '-' || LPAD(NEXTVAL('public.registration_ref_seq')::TEXT, 4, '0')
   ),
   full_name TEXT NOT NULL CHECK (char_length(trim(full_name)) BETWEEN 2 AND 120),
-  student_id TEXT NOT NULL UNIQUE CHECK (student_id ~ '^[A-Za-z0-9-]{5,30}$'),
   department TEXT NOT NULL CHECK (char_length(trim(department)) BETWEEN 2 AND 100),
   hall_id UUID NOT NULL REFERENCES public.halls(id) ON DELETE RESTRICT,
   floor_number SMALLINT CHECK (floor_number BETWEEN 1 AND 25),
@@ -88,7 +87,6 @@ CREATE TABLE public.registrations (
 );
 
 CREATE INDEX idx_registrations_hall_status ON public.registrations(hall_id, status);
-CREATE INDEX idx_registrations_student_id ON public.registrations(student_id);
 
 -- VOLUNTEERS
 CREATE TABLE public.volunteers (
@@ -226,9 +224,7 @@ CREATE TABLE public.event_registrations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   event_id UUID NOT NULL REFERENCES public.events(id) ON DELETE CASCADE,
   full_name TEXT NOT NULL CHECK (char_length(trim(full_name)) BETWEEN 2 AND 120),
-  student_id TEXT NOT NULL CHECK (student_id ~ '^[A-Za-z0-9-]{5,30}$'),
-  registered_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (event_id, student_id)
+  registered_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE public.announcements (
@@ -272,7 +268,6 @@ CREATE TABLE public.feedback (
   category public.feedback_category NOT NULL,
   is_anonymous BOOLEAN NOT NULL DEFAULT FALSE,
   sender_name TEXT,
-  student_id TEXT,
   message TEXT NOT NULL CHECK (char_length(trim(message)) BETWEEN 5 AND 2000),
   status public.feedback_status NOT NULL DEFAULT 'open',
   handled_by UUID REFERENCES public.profiles(id) ON DELETE SET NULL,

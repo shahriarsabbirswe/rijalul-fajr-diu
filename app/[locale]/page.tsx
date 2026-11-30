@@ -17,7 +17,11 @@ export default async function HomePage({
   const t = await getTranslations({ locale: typedLocale });
   const supabase = createSupabasePublicClient();
 
-  const [{ data: halls }, { data: prayerTimes }, { data: events }] = await Promise.all([
+  const [
+    { data: halls, error: hallsError },
+    { data: prayerTimes, error: prayerTimesError },
+    { data: events, error: eventsError },
+  ] = await Promise.all([
     supabase
       .from('halls')
       .select('id, code, name_en, name_bn, name_ar')
@@ -33,10 +37,14 @@ export default async function HomePage({
       .limit(3),
   ]);
 
+  if (hallsError) console.error('Unable to load active prayer locations:', hallsError.code);
+  if (prayerTimesError) console.error('Unable to load prayer timetables:', prayerTimesError.code);
+  if (eventsError) console.error('Unable to load upcoming events:', eventsError.code);
+
   const locations = (halls ?? []).map((hall) => ({
     ...hall,
     timetable: prayerTimes?.find((prayerTime) => prayerTime.hall_id === hall.id) ?? null,
-  }));
+  })).filter((location) => location.timetable?.verification_status === 'verified');
 
   const timetableLabels = {
     title: t('timetable.title'),
@@ -107,23 +115,41 @@ export default async function HomePage({
         </div>
 
         <div className="lg:col-span-5">
-          <PrayerTimetableCard
-            locations={locations}
-            locale={typedLocale}
-            labels={timetableLabels}
-          />
+          {hallsError || prayerTimesError ? (
+            <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-900">
+              {t('timetable.loadError')}
+            </p>
+          ) : (
+            <PrayerTimetableCard
+              locations={locations}
+              locale={typedLocale}
+              labels={timetableLabels}
+            />
+          )}
         </div>
       </section>
 
       <section className="rounded-2xl border border-gold/40 bg-forest p-5 sm:p-6 text-parchment shadow-sm">
         <h2 className="text-lg font-bold text-gold">{t('hadith.title')}</h2>
-        <p dir="rtl" className="mt-3 text-right text-xl sm:text-2xl font-bold leading-relaxed">
-          {t('hadith.arabic')}
-        </p>
-        <p className="mt-3 text-sm sm:text-base leading-relaxed text-parchment/90">
+        {typedLocale !== 'ar' && (
+          <p dir="rtl" className="mt-3 text-start text-xl sm:text-2xl font-bold leading-relaxed">
+            {t('hadith.arabic')}
+          </p>
+        )}
+        <p
+          dir={typedLocale === 'ar' ? 'rtl' : 'auto'}
+          className="mt-3 text-start text-sm sm:text-base leading-relaxed text-parchment/90"
+        >
           {t('hadith.text')}
         </p>
-        <p className="mt-3 text-xs text-gold/90">{t('hadith.source')}</p>
+        <a
+          href="https://sunnah.com/muslim:657b"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-block text-xs text-gold/90 underline underline-offset-2"
+        >
+          {t('hadith.source')}
+        </a>
       </section>
 
       {/* Concise Introduction & Wake-Up Overview */}
@@ -162,7 +188,9 @@ export default async function HomePage({
       {/* Upcoming Events (Real DB data or honest empty state) */}
       <section className="rounded-2xl bg-white border border-parchment-border p-6 sm:p-8 space-y-4">
         <h2 className="text-xl font-bold text-forest">{t('home.eventsHeading')}</h2>
-        {!events || events.length === 0 ? (
+        {eventsError ? (
+          <p role="alert" className="text-sm text-red-800">{t('home.eventsLoadError')}</p>
+        ) : !events || events.length === 0 ? (
           <p className="text-sm text-forest/75">{t('home.noEventsYet')}</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

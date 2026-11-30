@@ -14,7 +14,10 @@ export default async function EventsPage({
   const t = await getTranslations({ locale: typedLocale, namespace: 'events' });
   const supabase = createSupabasePublicClient();
 
-  const [{ data: announcements }, { data: events }] = await Promise.all([
+  const [
+    { data: announcements, error: announcementsError },
+    { data: events, error: eventsError },
+  ] = await Promise.all([
     supabase
       .from('announcements')
       .select('*')
@@ -28,13 +31,22 @@ export default async function EventsPage({
       .order('event_date', { ascending: true }),
   ]);
 
+  if (announcementsError) {
+    console.error('Unable to load public announcements:', announcementsError.code);
+  }
+  if (eventsError) console.error('Unable to load public events:', eventsError.code);
+
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10 space-y-10">
       <h1 className="text-3xl font-bold text-forest">{t('heading')}</h1>
 
       <section className="space-y-4">
         <h2 className="text-xl font-bold text-forest">{t('announcementsTitle')}</h2>
-        {!announcements || announcements.length === 0 ? (
+        {announcementsError ? (
+          <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-900">
+            {t('announcementsLoadError')}
+          </p>
+        ) : !announcements || announcements.length === 0 ? (
           <p className="rounded-2xl bg-white border border-parchment-border p-6 text-sm text-forest/75">
             {t('noAnnouncements')}
           </p>
@@ -56,7 +68,11 @@ export default async function EventsPage({
 
       <section className="space-y-4">
         <h2 className="text-xl font-bold text-forest">{t('eventsTitle')}</h2>
-        {!events || events.length === 0 ? (
+        {eventsError ? (
+          <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-900">
+            {t('eventsLoadError')}
+          </p>
+        ) : !events || events.length === 0 ? (
           <p className="rounded-2xl bg-white border border-parchment-border p-6 text-sm text-forest/75">
             {t('noEvents')}
           </p>

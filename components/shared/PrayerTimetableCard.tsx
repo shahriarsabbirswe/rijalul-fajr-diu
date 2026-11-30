@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import { formatInTimeZone } from 'date-fns-tz';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
 import type { AppLocale } from '@/lib/i18n/brand';
 
@@ -28,13 +27,16 @@ export interface PrayerTimetableLocation {
   timetable: PrayerTimetableRecord | null;
 }
 
-function formatTime12h(timeValue: string | null): string {
+function formatTime12h(timeValue: string | null, locale: AppLocale): string {
   if (!timeValue) return '—';
-  const [hoursStr, minutesStr] = timeValue.split(':');
-  const h = Number(hoursStr);
-  const suffix = h >= 12 ? 'PM' : 'AM';
-  const hour12 = h % 12 || 12;
-  return `${hour12}:${minutesStr} ${suffix}`;
+  const [hours, minutes] = timeValue.split(':').map(Number);
+  const localeTag = locale === 'bn' ? 'bn-BD' : locale === 'ar' ? 'ar' : 'en-US';
+  return new Intl.DateTimeFormat(localeTag, {
+    timeZone: 'UTC',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).format(new Date(Date.UTC(2000, 0, 1, hours, minutes)));
 }
 
 export function PrayerTimetableCard({
@@ -49,6 +51,13 @@ export function PrayerTimetableCard({
   const [selectedLocationCode, setSelectedLocationCode] = useState(locations[0]?.code ?? '');
   const selectedLocation = locations.find((location) => location.code === selectedLocationCode);
   const timetable = selectedLocation?.timetable ?? null;
+
+  useEffect(() => {
+    const locationCode = new URLSearchParams(window.location.search).get('location');
+    if (locationCode && locations.some((location) => location.code === locationCode)) {
+      setSelectedLocationCode(locationCode);
+    }
+  }, [locations]);
 
   const selectLocation = (locationCode: string) => {
     setSelectedLocationCode(locationCode);
@@ -91,11 +100,16 @@ export function PrayerTimetableCard({
   }
 
   const isVerified = timetable.verification_status === 'verified';
-  const updatedDhaka = formatInTimeZone(
-    new Date(timetable.updated_at),
-    'Asia/Dhaka',
-    'dd MMM yyyy, hh:mm a'
-  );
+  const localeTag = locale === 'bn' ? 'bn-BD' : locale === 'ar' ? 'ar' : 'en-US';
+  const updatedDhaka = new Intl.DateTimeFormat(localeTag, {
+    timeZone: 'Asia/Dhaka',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  }).format(new Date(timetable.updated_at));
 
   const maghribNote =
     locale === 'bn'
@@ -147,23 +161,23 @@ export function PrayerTimetableCard({
           <div className="rounded-xl bg-parchment p-3">
             <dt className="text-xs text-forest/70">{labels.fajrStart}</dt>
             <dd className="mt-1 font-semibold text-forest" dir="ltr">
-              {formatTime12h(timetable.fajr_start_time)}
+              {formatTime12h(timetable.fajr_start_time, locale)}
             </dd>
           </div>
         )}
         <div className="rounded-xl bg-forest text-parchment p-3">
           <dt className="text-xs text-gold">{labels.fajrJamaat}</dt>
           <dd className="mt-1 font-bold" dir="ltr">
-            {formatTime12h(timetable.fajr_jamaat_time)}
+            {formatTime12h(timetable.fajr_jamaat_time, locale)}
           </dd>
         </div>
         <div className="rounded-xl bg-parchment p-3">
           <dt className="text-xs text-forest/70">{labels.zuhr}</dt>
-          <dd className="mt-1 font-semibold" dir="ltr">{formatTime12h(timetable.zuhr_time)}</dd>
+          <dd className="mt-1 font-semibold" dir="ltr">{formatTime12h(timetable.zuhr_time, locale)}</dd>
         </div>
         <div className="rounded-xl bg-parchment p-3">
           <dt className="text-xs text-forest/70">{labels.asr}</dt>
-          <dd className="mt-1 font-semibold" dir="ltr">{formatTime12h(timetable.asr_time)}</dd>
+          <dd className="mt-1 font-semibold" dir="ltr">{formatTime12h(timetable.asr_time, locale)}</dd>
         </div>
         <div className="rounded-xl bg-parchment p-3">
           <dt className="text-xs text-forest/70">{labels.maghrib}</dt>
@@ -171,7 +185,7 @@ export function PrayerTimetableCard({
         </div>
         <div className="rounded-xl bg-parchment p-3">
           <dt className="text-xs text-forest/70">{labels.isha}</dt>
-          <dd className="mt-1 font-semibold" dir="ltr">{formatTime12h(timetable.isha_time)}</dd>
+          <dd className="mt-1 font-semibold" dir="ltr">{formatTime12h(timetable.isha_time, locale)}</dd>
         </div>
       </dl>
 

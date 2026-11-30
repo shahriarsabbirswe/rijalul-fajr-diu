@@ -35,11 +35,22 @@ export async function generateMetadata({
   const brand = getBrandConfig(locale);
 
   return {
+    metadataBase: new URL(
+      process.env.NEXT_PUBLIC_SITE_URL ?? 'https://rijalul-fajr-diu.vercel.app'
+    ),
     title: {
       default: `${brand.primaryBrandName} — ${brand.chapterLabel}`,
       template: `%s | ${brand.primaryBrandName}`,
     },
     description: brand.tagline,
+    openGraph: {
+      title: `${brand.primaryBrandName} — ${brand.chapterLabel}`,
+      description: brand.tagline,
+      url: `/${locale}`,
+      siteName: `${brand.primaryBrandName} — ${brand.chapterLabel}`,
+      locale: locale === 'bn' ? 'bn_BD' : locale === 'ar' ? 'ar' : 'en_US',
+      type: 'website',
+    },
     alternates: {
       languages: {
         en: '/en',
@@ -70,8 +81,8 @@ export default async function LocaleLayout({
 
   return (
     <html
-      lang={brand.htmlLang}
-      dir={brand.dir}
+      lang={typedLocale}
+      dir={typedLocale === 'ar' ? 'rtl' : 'ltr'}
       className={`${inter.variable} ${notoBengali.variable} ${amiri.variable}`}
       suppressHydrationWarning
     >

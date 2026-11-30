@@ -14,11 +14,13 @@ export default async function ActivitiesPage({
   const t = await getTranslations({ locale: typedLocale, namespace: 'activities' });
   const supabase = createSupabasePublicClient();
 
-  const { data: activities } = await supabase
+  const { data: activities, error } = await supabase
     .from('activities')
     .select('*')
     .eq('is_published', true)
     .order('display_order', { ascending: true });
+
+  if (error) console.error('Unable to load public activities:', error.code);
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -27,7 +29,11 @@ export default async function ActivitiesPage({
         <p className="text-sm sm:text-base text-forest/80">{t('subtitle')}</p>
       </div>
 
-      {!activities || activities.length === 0 ? (
+      {error ? (
+        <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-900">
+          {t('loadError')}
+        </p>
+      ) : !activities || activities.length === 0 ? (
         <div className="rounded-2xl bg-white border border-parchment-border p-8 text-sm text-forest/75">
           {t('emptyState')}
         </div>

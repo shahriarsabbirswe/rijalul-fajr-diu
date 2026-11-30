@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation';
-import { createClient } from '@supabase/supabase-js';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createSupabaseAdminClient, createSupabaseServerClient } from '@/lib/supabase/server';
 
 export type AdminRole =
   | 'super_admin'
@@ -46,11 +45,7 @@ export async function requireAdminRole(
     redirect('/admin/login');
   }
 
-  const adminClient = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } }
-  );
+  const adminClient = createSupabaseAdminClient();
 
   const { data: roleRow, error: roleError } = await adminClient
     .from('admin_roles')
@@ -60,10 +55,19 @@ export async function requireAdminRole(
     .single();
 
   if (roleError || !roleRow) {
-    console.error('RBAC check failed for user:', user.email, user.id, roleError);
+    console.error('RBAC check failed:', roleError?.code ?? 'missing role');
     redirect('/admin/login?error=unauthorized');
   }
 
+  const validRoles: AdminRole[] = [
+    'super_admin',
+    'coordinator',
+    'wakeup_coordinator',
+    'content_manager',
+  ];
+  if (!validRoles.includes(roleRow.role as AdminRole)) {
+    redirect('/admin/login?error=unauthorized');
+  }
   const role = roleRow.role as AdminRole;
   if (!allowedRoles.includes(role)) {
     redirect('/admin/dashboard?error=forbidden');
@@ -81,7 +85,7 @@ export async function recordAuditLog(params: {
   metadata?: Record<string, unknown>;
 }) {
   const supabase = await createSupabaseServerClient();
-  await supabase.from('audit_logs').insert({
+  const { error } = await supabase.from('audit_logs').insert({
     actor_id: params.actorId,
     actor_role: params.actorRole,
     action: params.action,
@@ -89,4 +93,7 @@ export async function recordAuditLog(params: {
     target_id: params.targetId ?? null,
     metadata: params.metadata ?? {},
   });
+  if (error) {
+    throw new Error(`Unable to write the audit log: ${error.message}`);
+  }
 }

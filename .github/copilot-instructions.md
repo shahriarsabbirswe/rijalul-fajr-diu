@@ -10,17 +10,19 @@ When generating or modifying code in this repository, strictly follow these arch
 
 2. **Terminology & Institutional Boundaries:**
    - Refer to RIJALUL FAJR as an **Initiative**, **Community**, **Activities**, **Guidelines**, and **Coordination**.
-   - NEVER use the words "organization" or "সংগঠন".
+   - Use initiative- and community-centered language; avoid institutional labels.
    - NEVER claim official endorsement, operation, or approval from Daffodil International University (DIU).
+   - Describe the current scope as the Stage 1 — YKSG-2 Hall Pilot; present expansion as planned or future.
 
 3. **Security & Privacy-by-Design:**
    - NEVER use `localStorage` as a database or authorization store. All persistence goes through Supabase PostgreSQL with Row Level Security (RLS).
    - NEVER expose `SUPABASE_SERVICE_ROLE_KEY` in client components.
-   - NEVER display participant phone numbers, DIU Student IDs, room numbers, buddy matches, or attendance publicly.
+   - NEVER display participant phone numbers, personal identifiers, room numbers, buddy matches, or attendance publicly.
    - NEVER add demo login buttons, hardcoded credentials, or fabricated student/event data. Always render honest empty states when database counts are zero.
 
 4. **Room Knocking Policy:**
    - Gentle door knocking is permitted ONLY when 100% of room occupants have explicitly consented (`knocking_allowed = true` in `room_consents`). One objection forbids knocking.
+   - Never enter any room.
 
 5. **Prayer Timetable:**
    - Always use `Asia/Dhaka` timezone.

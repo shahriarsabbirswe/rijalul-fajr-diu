@@ -42,8 +42,8 @@ ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 -- HALLS
 CREATE POLICY "Public read active halls" ON public.halls
   FOR SELECT USING (is_active = TRUE);
-CREATE POLICY "Super Admin manage halls" ON public.halls
-  FOR ALL USING (public.has_any_role(ARRAY['super_admin']::public.admin_role_type[]));
+CREATE POLICY "Super Admin & Coordinator manage halls" ON public.halls
+  FOR ALL USING (public.has_any_role(ARRAY['super_admin', 'coordinator']::public.admin_role_type[]));
 
 -- PROFILES & ADMIN_ROLES
 CREATE POLICY "Users read own profile" ON public.profiles
@@ -70,10 +70,10 @@ CREATE POLICY "Super Admin & Coordinator manage volunteers" ON public.volunteers
 
 -- WAKE-UP REQUESTS, BUDDY MATCHES & ROOM CONSENTS
 CREATE POLICY "Authorized wakeup management: requests" ON public.wakeup_requests
-  FOR ALL USING (public.has_any_role(ARRAY['super_admin', 'wakeup_coordinator']::public.admin_role_type[]));
+  FOR ALL USING (public.has_any_role(ARRAY['super_admin', 'coordinator', 'wakeup_coordinator']::public.admin_role_type[]));
 
 CREATE POLICY "Authorized wakeup management: matches" ON public.buddy_matches
-  FOR ALL USING (public.has_any_role(ARRAY['super_admin', 'wakeup_coordinator']::public.admin_role_type[]));
+  FOR ALL USING (public.has_any_role(ARRAY['super_admin', 'coordinator', 'wakeup_coordinator']::public.admin_role_type[]));
 
 CREATE POLICY "Authorized wakeup management: room_consents" ON public.room_consents
   FOR ALL USING (public.has_any_role(ARRAY['super_admin', 'wakeup_coordinator']::public.admin_role_type[]));
@@ -123,14 +123,42 @@ CREATE POLICY "Super Admin read audit_logs" ON public.audit_logs
 CREATE POLICY "Authenticated admins insert audit_logs" ON public.audit_logs
   FOR INSERT WITH CHECK (public.current_admin_role() IS NOT NULL AND actor_id = auth.uid());
 
--- Public aggregate view for Event remaining seats (zero PII)
-CREATE OR REPLACE VIEW public.public_event_counts AS
-SELECT
-  e.id AS event_id,
-  COUNT(er.id)::INT AS registered_count
-FROM public.events e
-LEFT JOIN public.event_registrations er ON er.event_id = e.id
-WHERE e.is_published = TRUE
-GROUP BY e.id;
-
-GRANT SELECT ON public.public_event_counts TO anon, authenticated;
+GRANT SELECT ON public.halls, public.activities, public.events, public.announcements, public.prayer_times
+  TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON
+  public.halls,
+  public.profiles,
+  public.admin_roles,
+  public.registrations,
+  public.volunteers,
+  public.wakeup_requests,
+  public.buddy_matches,
+  public.room_consents,
+  public.activities,
+  public.events,
+  public.event_registrations,
+  public.announcements,
+  public.prayer_times,
+  public.feedback,
+  public.site_settings
+  TO authenticated;
+GRANT SELECT, INSERT ON public.audit_logs TO authenticated;
+GRANT ALL PRIVILEGES ON
+  public.halls,
+  public.profiles,
+  public.admin_roles,
+  public.registrations,
+  public.volunteers,
+  public.wakeup_requests,
+  public.buddy_matches,
+  public.room_consents,
+  public.activities,
+  public.events,
+  public.event_registrations,
+  public.announcements,
+  public.prayer_times,
+  public.feedback,
+  public.site_settings,
+  public.audit_logs
+  TO service_role;
+GRANT USAGE, SELECT, UPDATE ON SEQUENCE public.registration_ref_seq TO service_role;

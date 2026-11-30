@@ -12,21 +12,29 @@ export function FeedbackForm() {
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    const res = await submitFeedback({
-      category,
-      isAnonymous,
-      senderName,
-      message,
-    });
-    if (!res.ok) {
-      setError('Unable to submit right now. Please check your message length and try again.');
-      return;
+    setSubmitting(true);
+    try {
+      const res = await submitFeedback({
+        category,
+        isAnonymous,
+        senderName,
+        message,
+      });
+      if (!res.ok) {
+        setError(t(`errors.${res.errorCode}`));
+        return;
+      }
+      setSent(true);
+    } catch {
+      setError(t('errors.SERVER_ERROR'));
+    } finally {
+      setSubmitting(false);
     }
-    setSent(true);
   }
 
   if (sent) {
@@ -40,11 +48,12 @@ export function FeedbackForm() {
   return (
     <form onSubmit={onSubmit} className="rounded-2xl bg-white border border-parchment-border p-6 space-y-4 shadow-sm">
       <h2 className="text-xl font-bold text-forest">{t('formTitle')}</h2>
-      {error && <p className="text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
       <div>
-        <label className="block text-sm font-semibold mb-1">{t('category')}</label>
+        <label htmlFor="feedback-category" className="block text-sm font-semibold mb-1">{t('category')}</label>
         <select
+          id="feedback-category"
           value={category}
           onChange={(e) => setCategory(e.target.value as 'suggestion' | 'question' | 'wakeup_support' | 'privacy_request')}
           className="w-full rounded-xl border border-parchment-border bg-parchment px-3.5 py-2.5 text-sm"
@@ -55,6 +64,12 @@ export function FeedbackForm() {
           <option value="privacy_request">{t('privacyRequest')}</option>
         </select>
       </div>
+      {category === 'privacy_request' && (
+        <p className="text-xs text-forest/70">{t('requestHelp')}</p>
+      )}
+      {category === 'wakeup_support' && (
+        <p className="text-xs text-forest/70">{t('wakeupRequestHelp')}</p>
+      )}
 
       <label className="flex items-center gap-2 text-sm cursor-pointer">
         <input
@@ -69,8 +84,9 @@ export function FeedbackForm() {
       {!isAnonymous && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-semibold mb-1">{t('senderName')}</label>
+            <label htmlFor="feedback-sender" className="block text-sm font-semibold mb-1">{t('senderName')}</label>
             <input
+              id="feedback-sender"
               type="text"
               value={senderName}
               onChange={(e) => setSenderName(e.target.value)}
@@ -81,8 +97,9 @@ export function FeedbackForm() {
       )}
 
       <div>
-        <label className="block text-sm font-semibold mb-1">{t('message')} *</label>
+        <label htmlFor="feedback-message" className="block text-sm font-semibold mb-1">{t('message')} *</label>
         <textarea
+          id="feedback-message"
           rows={4}
           required
           value={message}
@@ -93,9 +110,10 @@ export function FeedbackForm() {
 
       <button
         type="submit"
-        className="rounded-xl bg-forest px-6 py-2.5 text-sm font-bold text-gold hover:bg-forest-light"
+        disabled={submitting}
+        className="rounded-xl bg-forest px-6 py-2.5 text-sm font-bold text-gold hover:bg-forest-light disabled:opacity-60"
       >
-        {t('send')}
+        {submitting ? t('sending') : t('send')}
       </button>
     </form>
   );

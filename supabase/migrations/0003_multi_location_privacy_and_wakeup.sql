@@ -23,10 +23,6 @@ VALUES
   )
 ON CONFLICT (code) DO NOTHING;
 
-ALTER TABLE public.registrations DROP COLUMN student_id;
-ALTER TABLE public.event_registrations DROP COLUMN student_id;
-ALTER TABLE public.feedback DROP COLUMN student_id;
-
 DROP POLICY IF EXISTS "Super Admin manage halls" ON public.halls;
 CREATE POLICY "Super Admin & Coordinator manage halls" ON public.halls
   FOR ALL

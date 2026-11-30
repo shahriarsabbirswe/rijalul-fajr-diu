@@ -9,6 +9,7 @@ import {
   updateBuddyMatchStatus,
   upsertRoomConsent,
 } from '@/app/actions/admin-actions';
+import { AdminDataModule, type AdminModuleRow } from '@/components/admin/AdminDataModule';
 import { TimetableManager } from '@/components/admin/TimetableManager';
 import '@/app/globals.css';
 
@@ -41,56 +42,158 @@ export default async function AdminDashboardPage({
   ]);
   const { location: requestedLocationCode } = await searchParams;
   const supabase = await createSupabaseServerClient();
-  const canManageWakeup = MODULE_PERMISSIONS.wakeup.includes(admin.role);
-  const canManagePrayer = MODULE_PERMISSIONS.prayer_times.includes(admin.role);
+  const canViewModule = (module: string) =>
+    MODULE_PERMISSIONS[module]?.includes(admin.role) ?? false;
+  const canManageWakeup = canViewModule('wakeup');
+  const canManagePrayer = canViewModule('prayer_times');
+
+  const loadRows = async <T,>(
+    module: string,
+    query: () => PromiseLike<{ data: T[] | null; error: { message: string } | null }>
+  ): Promise<T[]> => {
+    if (!canViewModule(module)) return [];
+    const { data, error } = await query();
+    if (error) throw new Error(`Unable to load ${module}: ${error.message}`);
+    return data ?? [];
+  };
+  const loadCount = async (
+    module: string,
+    query: () => PromiseLike<{ count: number | null; error: { message: string } | null }>
+  ): Promise<number | null> => {
+    if (!canViewModule(module)) return null;
+    const { count, error } = await query();
+    if (error) throw new Error(`Unable to load ${module} count: ${error.message}`);
+    return count ?? 0;
+  };
 
   const [
-    { count: totalRegistrations },
-    { count: activeParticipants },
-    { count: activeWakeupRequests },
-    { count: activeMatches },
-    { data: halls },
-    { data: timetableRows },
-    { data: roomConsents },
-    { data: wakeupParticipants },
-    { data: matches },
+    totalRegistrations,
+    activeParticipants,
+    activeWakeupRequests,
+    activeMatches,
+    activeActivityCount,
+    publishedEventCount,
+    openFeedbackCount,
+    activeVolunteerCount,
+    halls,
+    timetableRows,
+    roomConsents,
+    wakeupParticipants,
+    matches,
+    participantRows,
+    registrationRows,
+    activityRows,
+    eventRows,
+    announcementRows,
+    volunteerRows,
+    feedbackRows,
+    adminRoleRows,
+    settingRows,
+    auditLogRows,
   ] = await Promise.all([
-    supabase.from('registrations').select('*', { count: 'exact', head: true }),
-    supabase.from('registrations').select('*', { count: 'exact', head: true }).eq('status', 'active'),
-    supabase.from('wakeup_requests').select('*', { count: 'exact', head: true }).eq('status', 'active'),
-    supabase.from('buddy_matches').select('*', { count: 'exact', head: true }).eq('status', 'active'),
-    supabase.from('halls').select('id, code, name_en, name_bn, name_ar').eq('is_active', true).order('code'),
-    canManagePrayer
-      ? supabase.from('prayer_times').select('*')
-      : Promise.resolve({ data: null }),
-    MODULE_PERMISSIONS.room_consent.includes(admin.role)
-      ? supabase.from('room_consents').select('*').order('room_number', { ascending: true })
-      : Promise.resolve({ data: null }),
-    canManageWakeup
-      ? supabase
-          .from('registrations')
-          .select('id, full_name, hall_id, floor_number, phone_number, wakeup_preference, wakeup_requests!inner(registration_id)')
-          .eq('wakeup_consent', true)
-          .neq('wakeup_preference', 'none')
-          .in('status', ['pending', 'active'])
-          .eq('wakeup_requests.status', 'active')
-          .eq('wakeup_requests.consent_granted', true)
-      : Promise.resolve({ data: null }),
-    canManageWakeup
-      ? supabase
-          .from('buddy_matches')
-          .select('id, caller_registration_id, seeker_registration_id, status')
-          .order('created_at', { ascending: false })
-      : Promise.resolve({ data: null }),
+    loadCount('registrations', () => supabase.from('registrations').select('*', { count: 'exact', head: true })),
+    loadCount('participants', () => supabase.from('registrations').select('*', { count: 'exact', head: true }).eq('status', 'active')),
+    loadCount('wakeup', () => supabase.from('wakeup_requests').select('*', { count: 'exact', head: true }).eq('status', 'active')),
+    loadCount('wakeup', () => supabase.from('buddy_matches').select('*', { count: 'exact', head: true }).eq('status', 'active')),
+    loadCount('activities', () => supabase.from('activities').select('*', { count: 'exact', head: true }).eq('is_published', true)),
+    loadCount('events', () => supabase.from('events').select('*', { count: 'exact', head: true }).eq('is_published', true)),
+    loadCount('feedback', () => supabase.from('feedback').select('*', { count: 'exact', head: true }).eq('status', 'open')),
+    loadCount('volunteers', () => supabase.from('volunteers').select('*', { count: 'exact', head: true }).eq('is_active', true)),
+    loadRows('overview', () => supabase.from('halls').select('id, code, name_en, name_bn, name_ar').eq('is_active', true).order('code')),
+    loadRows('prayer_times', () => supabase.from('prayer_times').select('*')),
+    loadRows('room_consent', () => supabase.from('room_consents').select('*').order('room_number', { ascending: true })),
+    loadRows('wakeup', () =>
+      supabase
+        .from('registrations')
+        .select('id, full_name, hall_id, floor_number, phone_number, wakeup_preference, wakeup_requests!inner(registration_id)')
+        .eq('wakeup_consent', true)
+        .neq('wakeup_preference', 'none')
+        .in('status', ['pending', 'active'])
+        .eq('wakeup_requests.status', 'active')
+        .eq('wakeup_requests.consent_granted', true)
+    ),
+    loadRows('wakeup', () =>
+      supabase
+        .from('buddy_matches')
+        .select('id, caller_registration_id, seeker_registration_id, status')
+        .order('created_at', { ascending: false })
+    ),
+    loadRows('participants', () =>
+      supabase
+        .from('registrations')
+        .select('id, full_name, department, hall_id, status')
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(25)
+    ),
+    loadRows('registrations', () =>
+      supabase
+        .from('registrations')
+        .select('id, reference_id, full_name, department, hall_id, status, created_at')
+        .order('created_at', { ascending: false })
+        .limit(25)
+    ),
+    loadRows('activities', () =>
+      supabase
+        .from('activities')
+        .select('id, slug, category, status, title_en, is_published, display_order')
+        .order('display_order', { ascending: true })
+        .limit(50)
+    ),
+    loadRows('events', () =>
+      supabase
+        .from('events')
+        .select('id, title_en, status, event_date, is_published')
+        .order('event_date', { ascending: true })
+        .limit(25)
+    ),
+    loadRows('announcements', () =>
+      supabase
+        .from('announcements')
+        .select('id, title_en, is_pinned, is_published, created_at')
+        .order('created_at', { ascending: false })
+        .limit(25)
+    ),
+    loadRows('volunteers', () =>
+      supabase
+        .from('volunteers')
+        .select('id, registration_id, assigned_role, floor_responsibility, is_active')
+        .order('created_at', { ascending: false })
+        .limit(25)
+    ),
+    loadRows('feedback', () =>
+      supabase
+        .from('feedback')
+        .select('id, category, sender_name, message, status, created_at')
+        .order('created_at', { ascending: false })
+        .limit(25)
+    ),
+    loadRows('admin_roles', () =>
+      supabase
+        .from('admin_roles')
+        .select('id, user_id, role, assigned_hall_id, is_active, created_at')
+        .order('created_at', { ascending: false })
+        .limit(25)
+    ),
+    loadRows('settings', () =>
+      supabase.from('site_settings').select('key, value, updated_at').order('key', { ascending: true })
+    ),
+    loadRows('audit_logs', () =>
+      supabase
+        .from('audit_logs')
+        .select('id, actor_role, action, target_table, created_at')
+        .order('created_at', { ascending: false })
+        .limit(50)
+    ),
   ]);
 
-  const selectedLocationCode = halls?.some((hall) => hall.code === requestedLocationCode)
+  const selectedLocationCode = halls.some((hall) => hall.code === requestedLocationCode)
     ? requestedLocationCode!
-    : halls?.[0]?.code ?? '';
-  const selectedHallId = halls?.find((hall) => hall.code === selectedLocationCode)?.id ?? '';
-  const hallById = new Map((halls ?? []).map((hall) => [hall.id, hall]));
-  const participants = (wakeupParticipants ?? []) as WakeupParticipant[];
-  const buddyMatches = (matches ?? []) as BuddyMatch[];
+    : halls[0]?.code ?? '';
+  const selectedHallId = halls.find((hall) => hall.code === selectedLocationCode)?.id ?? '';
+  const hallById = new Map(halls.map((hall) => [hall.id, hall]));
+  const participants = wakeupParticipants as WakeupParticipant[];
+  const buddyMatches = matches as BuddyMatch[];
   const participantById = new Map(participants.map((participant) => [participant.id, participant]));
   const callers = participants.filter(
     (participant) => participant.wakeup_preference === 'caller' || participant.wakeup_preference === 'both'
@@ -107,6 +210,117 @@ export default async function AdminDashboardPage({
       );
     }
   }
+
+  const overviewCards = [
+    canViewModule('registrations')
+      ? { label: 'Total Registrations', value: totalRegistrations ?? 0 }
+      : null,
+    canViewModule('participants')
+      ? { label: 'Active Participants', value: activeParticipants ?? 0 }
+      : null,
+    canViewModule('wakeup')
+      ? { label: 'Active Wake-Up Requests', value: activeWakeupRequests ?? 0 }
+      : null,
+    canViewModule('wakeup')
+      ? { label: 'Active Buddy Matches', value: activeMatches ?? 0 }
+      : null,
+    canViewModule('activities')
+      ? { label: 'Published Activities', value: activeActivityCount ?? 0 }
+      : null,
+    canViewModule('events')
+      ? { label: 'Published Events', value: publishedEventCount ?? 0 }
+      : null,
+    canViewModule('feedback')
+      ? { label: 'Open Feedback', value: openFeedbackCount ?? 0 }
+      : null,
+    canViewModule('volunteers')
+      ? { label: 'Active Volunteers', value: activeVolunteerCount ?? 0 }
+      : null,
+  ].filter((card): card is { label: string; value: number } => card !== null);
+
+  const participantModuleRows: AdminModuleRow[] = participantRows.map((participant) => ({
+    id: participant.id,
+    name: participant.full_name,
+    department: participant.department,
+    location: hallById.get(participant.hall_id)?.code ?? '—',
+    status: participant.status,
+  }));
+  const registrationModuleRows: AdminModuleRow[] = registrationRows.map((registration) => ({
+    id: registration.id,
+    reference: registration.reference_id,
+    name: registration.full_name,
+    department: registration.department,
+    location: hallById.get(registration.hall_id)?.code ?? '—',
+    status: registration.status,
+    created: registration.created_at,
+  }));
+  const activityModuleRows: AdminModuleRow[] = activityRows.map((activity) => ({
+    id: activity.id,
+    title: activity.title_en,
+    category: activity.category,
+    status: activity.status,
+    published: activity.is_published,
+  }));
+  const eventModuleRows: AdminModuleRow[] = eventRows.map((event) => ({
+    id: event.id,
+    title: event.title_en,
+    date: event.event_date,
+    status: event.status,
+    published: event.is_published,
+  }));
+  const announcementModuleRows: AdminModuleRow[] = announcementRows.map((announcement) => ({
+    id: announcement.id,
+    title: announcement.title_en,
+    pinned: announcement.is_pinned,
+    published: announcement.is_published,
+    created: announcement.created_at,
+  }));
+  const volunteerModuleRows: AdminModuleRow[] = volunteerRows.map((volunteer) => ({
+    id: volunteer.id,
+    registration: volunteer.registration_id,
+    role: volunteer.assigned_role,
+    floor: volunteer.floor_responsibility,
+    active: volunteer.is_active,
+  }));
+  const feedbackModuleRows: AdminModuleRow[] = feedbackRows.map((feedback) => ({
+    id: feedback.id,
+    category: feedback.category,
+    sender: feedback.sender_name,
+    message: feedback.message,
+    status: feedback.status,
+    created: feedback.created_at,
+  }));
+  const adminRoleModuleRows: AdminModuleRow[] = adminRoleRows.map((role) => ({
+    id: role.id,
+    user: role.user_id,
+    role: role.role,
+    assignedHall: role.assigned_hall_id,
+    active: role.is_active,
+    created: role.created_at,
+  }));
+  const settingsModuleRows: AdminModuleRow[] = settingRows.map((setting) => ({
+    id: setting.key,
+    key: setting.key,
+    value: JSON.stringify(setting.value) ?? '—',
+    updated: setting.updated_at,
+  }));
+  const auditLogModuleRows: AdminModuleRow[] = auditLogRows.map((auditLog) => ({
+    id: auditLog.id,
+    actorRole: auditLog.actor_role,
+    action: auditLog.action,
+    target: auditLog.target_table,
+    created: auditLog.created_at,
+  }));
+  const reportModuleRows: AdminModuleRow[] = [
+    { id: 'registrations', metric: 'Total registrations', value: totalRegistrations ?? 0 },
+    { id: 'participants', metric: 'Active participants', value: activeParticipants ?? 0 },
+    { id: 'wakeups', metric: 'Active Wake-Up requests', value: activeWakeupRequests ?? 0 },
+    { id: 'matches', metric: 'Active buddy matches', value: activeMatches ?? 0 },
+    { id: 'activities', metric: 'Published activities', value: activeActivityCount ?? 0 },
+    { id: 'events', metric: 'Published events', value: publishedEventCount ?? 0 },
+    { id: 'feedback', metric: 'Open feedback', value: openFeedbackCount ?? 0 },
+    { id: 'volunteers', metric: 'Active volunteers', value: activeVolunteerCount ?? 0 },
+  ];
 
   return (
     <div className="min-h-screen bg-parchment text-forest">
@@ -128,22 +342,15 @@ export default async function AdminDashboardPage({
       </header>
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-8">
-        <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="rounded-2xl bg-white border border-parchment-border p-5">
-            <p className="text-xs text-forest/70">Total Registrations</p>
-            <p className="text-2xl font-bold mt-1">{totalRegistrations ?? 0}</p>
-          </div>
-          <div className="rounded-2xl bg-white border border-parchment-border p-5">
-            <p className="text-xs text-forest/70">Active Participants</p>
-            <p className="text-2xl font-bold mt-1">{activeParticipants ?? 0}</p>
-          </div>
-          <div className="rounded-2xl bg-white border border-parchment-border p-5">
-            <p className="text-xs text-forest/70">Active Wake-Up Requests</p>
-            <p className="text-2xl font-bold mt-1">{activeWakeupRequests ?? 0}</p>
-          </div>
-          <div className="rounded-2xl bg-white border border-parchment-border p-5">
-            <p className="text-xs text-forest/70">Active Buddy Matches</p>
-            <p className="text-2xl font-bold mt-1">{activeMatches ?? 0}</p>
+        <section aria-labelledby="overview-heading" className="space-y-4">
+          <h2 id="overview-heading" className="text-lg font-bold text-forest">Overview</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {overviewCards.map((card) => (
+              <div key={card.label} className="rounded-2xl bg-white border border-parchment-border p-5">
+                <p className="text-xs text-forest/70">{card.label}</p>
+                <p className="text-2xl font-bold mt-1">{card.value}</p>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -182,6 +389,150 @@ export default async function AdminDashboardPage({
           </div>
         </details>
 
+        {canViewModule('participants') && (
+          <AdminDataModule
+            title="Participants"
+            columns={[
+              { key: 'name', label: 'Name' },
+              { key: 'department', label: 'Department' },
+              { key: 'location', label: 'Hall' },
+              { key: 'status', label: 'Status' },
+            ]}
+            rows={participantModuleRows}
+          />
+        )}
+
+        {canViewModule('registrations') && (
+          <AdminDataModule
+            title="Registrations"
+            columns={[
+              { key: 'reference', label: 'Reference' },
+              { key: 'name', label: 'Name' },
+              { key: 'department', label: 'Department' },
+              { key: 'location', label: 'Hall' },
+              { key: 'status', label: 'Status' },
+              { key: 'created', label: 'Created' },
+            ]}
+            rows={registrationModuleRows}
+          />
+        )}
+
+        {canViewModule('activities') && (
+          <AdminDataModule
+            title="Activities"
+            columns={[
+              { key: 'title', label: 'Activity' },
+              { key: 'category', label: 'Category' },
+              { key: 'status', label: 'Status' },
+              { key: 'published', label: 'Published' },
+            ]}
+            rows={activityModuleRows}
+          />
+        )}
+
+        {canViewModule('events') && (
+          <AdminDataModule
+            title="Events"
+            columns={[
+              { key: 'title', label: 'Event' },
+              { key: 'date', label: 'Date' },
+              { key: 'status', label: 'Status' },
+              { key: 'published', label: 'Published' },
+            ]}
+            rows={eventModuleRows}
+          />
+        )}
+
+        {canViewModule('announcements') && (
+          <AdminDataModule
+            title="Announcements"
+            columns={[
+              { key: 'title', label: 'Announcement' },
+              { key: 'pinned', label: 'Pinned' },
+              { key: 'published', label: 'Published' },
+              { key: 'created', label: 'Created' },
+            ]}
+            rows={announcementModuleRows}
+          />
+        )}
+
+        {canViewModule('volunteers') && (
+          <AdminDataModule
+            title="Volunteers"
+            columns={[
+              { key: 'registration', label: 'Registration' },
+              { key: 'role', label: 'Assigned Role' },
+              { key: 'floor', label: 'Floor Responsibility' },
+              { key: 'active', label: 'Active' },
+            ]}
+            rows={volunteerModuleRows}
+          />
+        )}
+
+        {canViewModule('feedback') && (
+          <AdminDataModule
+            title="Feedback"
+            columns={[
+              { key: 'category', label: 'Category' },
+              { key: 'sender', label: 'Sender' },
+              { key: 'message', label: 'Message' },
+              { key: 'status', label: 'Status' },
+              { key: 'created', label: 'Received' },
+            ]}
+            rows={feedbackModuleRows}
+          />
+        )}
+
+        {canViewModule('reports') && (
+          <AdminDataModule
+            title="Reports"
+            columns={[
+              { key: 'metric', label: 'Metric' },
+              { key: 'value', label: 'Count' },
+            ]}
+            rows={reportModuleRows}
+          />
+        )}
+
+        {canViewModule('admin_roles') && (
+          <AdminDataModule
+            title="Admin Roles"
+            columns={[
+              { key: 'user', label: 'User ID' },
+              { key: 'role', label: 'Role' },
+              { key: 'assignedHall', label: 'Assigned Hall' },
+              { key: 'active', label: 'Active' },
+              { key: 'created', label: 'Created' },
+            ]}
+            rows={adminRoleModuleRows}
+          />
+        )}
+
+        {canViewModule('settings') && (
+          <AdminDataModule
+            title="Settings"
+            columns={[
+              { key: 'key', label: 'Setting' },
+              { key: 'value', label: 'Value' },
+              { key: 'updated', label: 'Last Updated' },
+            ]}
+            rows={settingsModuleRows}
+          />
+        )}
+
+        {canViewModule('audit_logs') && (
+          <AdminDataModule
+            title="Audit Logs"
+            columns={[
+              { key: 'actorRole', label: 'Actor Role' },
+              { key: 'action', label: 'Action' },
+              { key: 'target', label: 'Target' },
+              { key: 'created', label: 'Timestamp' },
+            ]}
+            rows={auditLogModuleRows}
+          />
+        )}
+
         {canManagePrayer && (
           <TimetableManager
             locations={halls ?? []}
@@ -215,7 +566,7 @@ export default async function AdminDashboardPage({
                     <p className="rounded-xl bg-parchment p-3 text-xs text-forest/70">No active participants.</p>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs">
+                      <table className="w-full text-start text-xs">
                         <thead className="bg-parchment">
                           <tr>
                             <th className="p-2">Name</th>
@@ -289,7 +640,7 @@ export default async function AdminDashboardPage({
                           <span className="font-semibold">{participantById.get(match.caller_registration_id)?.full_name ?? 'Unknown caller'}</span>
                           {' → '}
                           <span className="font-semibold">{participantById.get(match.seeker_registration_id)?.full_name ?? 'Unknown seeker'}</span>
-                          <span className="ml-2 text-forest/70">{match.status}</span>
+                          <span className="ms-2 text-forest/70">{match.status}</span>
                         </p>
                         <div className="flex items-center gap-2">
                           <form action={updateBuddyMatchStatus} className="flex items-center gap-2">
@@ -323,23 +674,23 @@ export default async function AdminDashboardPage({
               <input type="hidden" name="hallId" value={selectedHallId} />
               <div>
                 <label className="block text-xs font-semibold mb-1">Room Number</label>
-                <input type="text" name="roomNumber" required placeholder="e.g., 402" className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
+                <input type="text" name="roomNumber" required className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Floor</label>
-                <input type="number" name="floorNumber" min={1} max={25} required defaultValue={4} className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
+                <input type="number" name="floorNumber" min={1} max={25} required className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Total Occupants</label>
-                <input type="number" name="totalOccupants" min={1} max={12} required defaultValue={4} className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
+                <input type="number" name="totalOccupants" min={1} max={12} required className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Consented</label>
-                <input type="number" name="consentedOccupants" min={0} max={12} required defaultValue={0} className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
+                <input type="number" name="consentedOccupants" min={0} max={12} required className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Objections</label>
-                <input type="number" name="objectionCount" min={0} max={12} required defaultValue={0} className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
+                <input type="number" name="objectionCount" min={0} max={12} required className="w-full rounded-xl border border-parchment-border bg-parchment px-3 py-2" />
               </div>
               <button type="submit" className="sm:col-span-5 justify-self-start rounded-xl bg-forest px-5 py-2.5 text-xs font-bold text-gold">
                 Save Room Consent Log
@@ -350,7 +701,7 @@ export default async function AdminDashboardPage({
               <p className="text-xs text-forest/70">No room consent logs recorded yet.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-start text-xs">
                   <thead className="bg-parchment">
                     <tr>
                       <th className="p-2.5">Room</th>
