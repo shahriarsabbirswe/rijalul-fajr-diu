@@ -5,7 +5,7 @@ import { createSupabasePublicClient } from '@/lib/supabase/public';
 import { PrayerTimetableCard } from '@/components/shared/PrayerTimetableCard';
 import { getBrandConfig, type AppLocale } from '@/lib/i18n/brand';
 
-export const revalidate = 60;
+export const revalidate = 10;
 
 export default async function HomePage({
   params,
@@ -42,8 +42,10 @@ export default async function HomePage({
       .limit(3),
   ]);
 
-  if (hallsError) console.error('Unable to load active prayer locations:', hallsError.code);
-  if (prayerTimesError) console.error('Unable to load prayer timetables:', prayerTimesError.code);
+  const timetableError = hallsError ?? prayerTimesError;
+
+  if (hallsError) console.error('Unable to load active prayer locations:', hallsError.code, hallsError.message);
+  if (prayerTimesError) console.error('Unable to load prayer timetables:', prayerTimesError.code, prayerTimesError.message);
   if (eventsError) console.error('Unable to load upcoming events:', eventsError.code);
 
   const locations = (halls ?? []).map((hall) => ({
@@ -120,9 +122,9 @@ export default async function HomePage({
         </div>
 
         <div className="lg:col-span-5">
-          {hallsError || prayerTimesError ? (
+          {timetableError ? (
             <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-900">
-              {t('timetable.loadError')}
+              {t('timetable.loadError')} ({timetableError.code}: {timetableError.message})
             </p>
           ) : (
             <PrayerTimetableCard
