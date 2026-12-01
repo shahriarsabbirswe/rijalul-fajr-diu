@@ -13,7 +13,7 @@ export function BrandWordmark({ locale, inverted = false }: BrandWordmarkProps) 
     <Link
       href={`/${locale}`}
       prefetch={true}
-      className="group inline-flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-md transition-transform duration-100 active:scale-95"
+      className="group inline-flex items-center gap-2 sm:gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-md transition-transform duration-100 active:scale-95"
       aria-label={`${brand.primaryBrandName} — ${brand.chapterLabel}`}
     >
       <span
@@ -24,14 +24,16 @@ export function BrandWordmark({ locale, inverted = false }: BrandWordmarkProps) 
       </span>
       <div className="flex flex-col leading-tight">
         <span
-          className={`text-base sm:text-lg font-bold tracking-tight ${
+          className={`text-base sm:text-lg font-bold ${locale === 'ar' ? '' : 'tracking-tight'} ${
             inverted ? 'text-parchment' : 'text-forest'
           }`}
         >
           {brand.primaryBrandName}
         </span>
         <span
-          className={`w-fit rounded-full border border-gold/40 px-2 py-0.5 text-[10px] sm:text-xs font-extrabold tracking-wider uppercase whitespace-nowrap ${
+          className={`w-fit rounded-full border border-gold/40 px-2 py-0.5 text-[9px] sm:text-[11px] font-extrabold leading-tight whitespace-nowrap ${
+            locale === 'ar' ? '' : 'uppercase'
+          } ${
             inverted ? 'text-gold' : 'text-olive'
           }`}
         >

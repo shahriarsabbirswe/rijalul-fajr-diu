@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
 import type { AppLocale } from '@/lib/i18n/brand';
+import { getDiuLocationLabel } from '@/lib/i18n/locations';
 
 export interface PrayerTimetableRecord {
   hall_id: string;
@@ -21,9 +22,6 @@ export interface PrayerTimetableRecord {
 export interface PrayerTimetableLocation {
   id: string;
   code: string;
-  name_en: string;
-  name_bn: string;
-  name_ar: string;
   timetable: PrayerTimetableRecord | null;
 }
 
@@ -48,7 +46,9 @@ export function PrayerTimetableCard({
   locale: AppLocale;
   labels: Record<string, string>;
 }) {
-  const [selectedLocationCode, setSelectedLocationCode] = useState(locations[0]?.code ?? '');
+  const [selectedLocationCode, setSelectedLocationCode] = useState(
+    locations.find((location) => location.code === 'YKSG-2')?.code ?? locations[0]?.code ?? ''
+  );
   const selectedLocation = locations.find((location) => location.code === selectedLocationCode);
   const timetable = selectedLocation?.timetable ?? null;
 
@@ -87,7 +87,7 @@ export function PrayerTimetableCard({
                     : 'bg-parchment text-forest hover:bg-parchment-border'
                 }`}
               >
-                {locale === 'bn' ? location.name_bn : locale === 'ar' ? location.name_ar : location.name_en}
+                {getDiuLocationLabel(location.code, locale)}
               </button>
             ))}
           </div>
@@ -151,7 +151,7 @@ export function PrayerTimetableCard({
                 : 'bg-parchment text-forest hover:bg-parchment-border'
             }`}
           >
-            {locale === 'bn' ? location.name_bn : locale === 'ar' ? location.name_ar : location.name_en}
+            {getDiuLocationLabel(location.code, locale)}
           </button>
         ))}
       </div>

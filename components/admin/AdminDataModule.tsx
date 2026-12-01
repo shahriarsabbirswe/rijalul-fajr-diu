@@ -10,16 +10,24 @@ export function AdminDataModule({
   title,
   columns,
   rows,
+  emptyLabel,
+  yesLabel,
+  noLabel,
+  valueTranslations,
 }: {
   title: string;
   columns: AdminModuleColumn[];
   rows: AdminModuleRow[];
+  emptyLabel: string;
+  yesLabel: string;
+  noLabel: string;
+  valueTranslations: Record<string, string>;
 }) {
   return (
     <section className="rounded-2xl border border-parchment-border bg-white p-6 space-y-4">
       <h2 className="text-lg font-bold text-forest">{title}</h2>
       {rows.length === 0 ? (
-        <p className="rounded-xl bg-parchment p-4 text-sm text-forest/70">No records found.</p>
+        <p className="rounded-xl bg-parchment p-4 text-sm text-forest/70">{emptyLabel}</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-max text-start text-xs">
@@ -39,7 +47,13 @@ export function AdminDataModule({
                     const value = row[column.key];
                     return (
                       <td key={column.key} className="max-w-sm p-2.5 align-top">
-                        {typeof value === 'boolean' ? (value ? 'Yes' : 'No') : value ?? '—'}
+                        {typeof value === 'boolean'
+                          ? value
+                            ? yesLabel
+                            : noLabel
+                          : typeof value === 'string'
+                            ? valueTranslations[value] ?? value
+                            : value ?? '—'}
                       </td>
                     );
                   })}

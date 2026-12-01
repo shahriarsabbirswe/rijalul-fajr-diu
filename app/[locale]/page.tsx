@@ -3,7 +3,9 @@ import { getTranslations } from 'next-intl/server';
 import { ArrowRight } from 'lucide-react';
 import { createSupabasePublicClient } from '@/lib/supabase/public';
 import { PrayerTimetableCard } from '@/components/shared/PrayerTimetableCard';
+import { HadithSection } from '@/components/shared/HadithSection';
 import { getBrandConfig, type AppLocale } from '@/lib/i18n/brand';
+import { DIU_LOCATION_CODES, sortDiuLocations } from '@/lib/i18n/locations';
 
 export const revalidate = 10;
 
@@ -24,8 +26,8 @@ export default async function HomePage({
   ] = await Promise.all([
     supabase
       .from('halls')
-      .select('id, code, name_en, name_bn, name_ar')
-      .eq('code', 'YKSG-2')
+      .select('id, code')
+      .in('code', [...DIU_LOCATION_CODES])
       .eq('is_active', true)
       .order('code'),
     supabase
@@ -49,10 +51,12 @@ export default async function HomePage({
   if (prayerTimesError) console.error('Unable to load prayer timetables:', prayerTimesError.code, prayerTimesError.message);
   if (eventsError) console.error('Unable to load upcoming events:', eventsError.code);
 
-  const locations = (halls ?? []).map((hall) => ({
-    ...hall,
-    timetable: prayerTimes?.find((prayerTime) => prayerTime.hall_id === hall.id) ?? null,
-  })).filter((location) => location.timetable?.verification_status === 'verified');
+  const locations = sortDiuLocations(
+    (halls ?? []).map((hall) => ({
+      ...hall,
+      timetable: prayerTimes?.find((prayerTime) => prayerTime.hall_id === hall.id) ?? null,
+    }))
+  );
 
   const timetableLabels = {
     title: t('timetable.title'),
@@ -68,6 +72,18 @@ export default async function HomePage({
     isha: t('timetable.isha'),
     lastUpdated: t('timetable.lastUpdated'),
   };
+  const hadithLabels = {
+    title: t('hadith.title'),
+    excerptLabel: t('hadith.excerptLabel'),
+    coreMeaning: t('hadith.coreMeaning'),
+    reference: t('hadith.reference'),
+    expand: t('hadith.expand'),
+    collapse: t('hadith.collapse'),
+    fullArabic: t('hadith.fullArabic'),
+    fullTranslation: t('hadith.fullTranslation'),
+    narrator: t('hadith.narrator'),
+    sourceLink: t('hadith.sourceLink'),
+  };
   const faqItems = [1, 2, 3, 4, 5].map((item) => ({
     question: t(`faq.question${item}`),
     answer: t(`faq.answer${item}`),
@@ -79,20 +95,28 @@ export default async function HomePage({
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         <div className="lg:col-span-7 rounded-3xl bg-forest text-parchment p-8 sm:p-10 flex flex-col justify-between border border-gold/30 shadow-md">
           <div className="space-y-4">
-            <span className="inline-block rounded-full bg-forest-light border border-gold/60 px-4 py-2 text-sm font-extrabold tracking-wider uppercase text-gold shadow-sm">
+            <span className={`inline-block rounded-full bg-forest-light border border-gold/60 px-3 py-1.5 sm:px-4 sm:py-2 text-[10px] sm:text-sm font-extrabold text-gold shadow-sm ${typedLocale === 'ar' ? '' : 'uppercase sm:tracking-wider'}`}>
               {getBrandConfig(typedLocale).chapterLabel}
             </span>
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
+            <h1 className={`text-3xl sm:text-5xl font-extrabold ${typedLocale === 'ar' ? '' : 'tracking-tight'}`}>
               {t('hero.title')}
             </h1>
-            <p className="text-lg sm:text-xl font-semibold text-gold">
-              {t('hero.subtitle')}
+            {t('hero.subtitle') && (
+              <p className="text-lg sm:text-xl font-semibold text-gold">
+                {t('hero.subtitle')}
+              </p>
+            )}
+            <p className="text-lg sm:text-xl font-semibold text-parchment">
+              {t('hero.description')}
+            </p>
+            <p className="text-sm sm:text-base text-parchment/80 max-w-xl leading-relaxed">
+              {t('hero.supportingText1')}
+            </p>
+            <p className="text-sm sm:text-base text-parchment/80 max-w-xl leading-relaxed">
+              {t('hero.supportingText2')}
             </p>
             <p className="text-base font-medium text-parchment/95">
               {t('hero.tagline')}
-            </p>
-            <p className="text-sm sm:text-base text-parchment/80 max-w-xl leading-relaxed">
-              {t('hero.description')}
             </p>
           </div>
 
@@ -137,27 +161,23 @@ export default async function HomePage({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-gold/40 bg-forest p-5 sm:p-6 text-parchment shadow-sm">
-        <h2 className="text-lg font-bold text-gold">{t('hadith.title')}</h2>
-        {typedLocale !== 'ar' && (
-          <p dir="rtl" className="mt-3 text-start text-xl sm:text-2xl font-bold leading-relaxed">
-            {t('hadith.arabic')}
+      <HadithSection locale={typedLocale} labels={hadithLabels} />
+
+      <section className="flex flex-col md:flex-row md:items-center md:justify-between gap-5 rounded-2xl border border-gold/40 bg-white p-6 sm:p-8 shadow-sm">
+        <div className="space-y-2">
+          <h2 className="text-xl font-bold text-forest">{t('home.aboutInitiativeHeading')}</h2>
+          <p className="max-w-3xl text-sm sm:text-base text-forest/80 leading-relaxed">
+            {t('home.aboutInitiativeBody')}
           </p>
-        )}
-        <p
-          dir={typedLocale === 'ar' ? 'rtl' : 'auto'}
-          className="mt-3 text-start text-sm sm:text-base leading-relaxed text-parchment/90"
+        </div>
+        <Link
+          href={`/${typedLocale}/about`}
+          prefetch={true}
+          className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-olive hover:text-forest"
         >
-          {t('hadith.text')}
-        </p>
-        <a
-          href="https://sunnah.com/muslim:657b"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-3 inline-block text-xs text-gold/90 underline underline-offset-2"
-        >
-          {t('hadith.source')}
-        </a>
+          <span>{t('nav.about')}</span>
+          <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+        </Link>
       </section>
 
       {/* Concise Introduction & Wake-Up Overview */}
@@ -166,6 +186,12 @@ export default async function HomePage({
           <h2 className="text-xl font-bold text-forest">{t('home.introHeading')}</h2>
           <p className="text-sm sm:text-base text-forest/80 leading-relaxed">
             {t('home.introBody')}
+          </p>
+          <p className="text-sm sm:text-base text-forest/80 leading-relaxed">
+            {t('home.diuActivities')}
+          </p>
+          <p className="text-sm sm:text-base text-forest/80 leading-relaxed">
+            {t('home.diuLocations')}
           </p>
           <Link
             href={`/${typedLocale}/activities`}

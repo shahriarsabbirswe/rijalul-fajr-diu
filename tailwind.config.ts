@@ -32,7 +32,7 @@ const config: Config = {
       fontFamily: {
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
         bengali: ['var(--font-noto-bengali)', 'system-ui', 'sans-serif'],
-        arabic: ['var(--font-amiri)', 'serif'],
+        arabic: ['var(--font-amiri)', 'var(--font-noto-naskh-arabic)', 'serif'],
       },
     },
   },

@@ -1,5 +1,5 @@
 -- Self-contained, rerunnable setup for the RIJALUL FAJR Supabase schema.
--- Run this instead of applying migrations 0001 through 0005 individually.
+-- Run this instead of applying migrations 0001 through 0006 individually.
 BEGIN;
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
@@ -10,10 +10,14 @@ EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 DO $$ BEGIN
   CREATE TYPE public.admin_role_type AS ENUM (
-    'super_admin', 'coordinator', 'wakeup_coordinator', 'content_manager'
+    'super_admin', 'coordinator', 'wakeup_coordinator', 'content_manager',
+    'diu_wide_coordinator', 'hall_coordinator', 'central_mosque_coordinator'
   );
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
+ALTER TYPE public.admin_role_type ADD VALUE IF NOT EXISTS 'diu_wide_coordinator';
+ALTER TYPE public.admin_role_type ADD VALUE IF NOT EXISTS 'hall_coordinator';
+ALTER TYPE public.admin_role_type ADD VALUE IF NOT EXISTS 'central_mosque_coordinator';
 DO $$ BEGIN
   CREATE TYPE public.participation_type AS ENUM ('regular', 'volunteer', 'both');
 EXCEPTION WHEN duplicate_object THEN NULL;
@@ -245,6 +249,9 @@ CREATE TABLE IF NOT EXISTS public.announcements (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE public.announcements
+  ADD COLUMN IF NOT EXISTS hall_id UUID REFERENCES public.halls(id) ON DELETE SET NULL;
+
 CREATE TABLE IF NOT EXISTS public.prayer_times (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   hall_id UUID NOT NULL UNIQUE REFERENCES public.halls(id) ON DELETE CASCADE,
@@ -299,7 +306,11 @@ ALTER TABLE public.halls
   ADD COLUMN IF NOT EXISTS name_en TEXT,
   ADD COLUMN IF NOT EXISTS name_bn TEXT,
   ADD COLUMN IF NOT EXISTS name_ar TEXT,
-  ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT FALSE;
+  ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS location_kind TEXT NOT NULL DEFAULT 'residential_hall'
+    CHECK (location_kind IN ('residential_hall', 'central_mosque')),
+  ADD COLUMN IF NOT EXISTS launch_status TEXT NOT NULL DEFAULT 'planned'
+    CHECK (launch_status IN ('planned', 'active', 'completed', 'cancelled'));
 
 ALTER TABLE public.registrations
   ADD COLUMN IF NOT EXISTS reference_id TEXT DEFAULT (
@@ -554,37 +565,93 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_registrations_phone_number_unique
 CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at
   ON public.audit_logs (created_at DESC);
 
-INSERT INTO public.halls (code, name_en, name_bn, name_ar, is_active)
+UPDATE public.halls AS legacy_location
+SET code = 'DIU-CENTRAL-MOSQUE',
+    name_en = 'DIU Central Mosque',
+    name_bn = 'DIU কেন্দ্রীয় মসজিদ',
+    name_ar = 'مسجد DIU المركزي'
+WHERE legacy_location.code = 'CENTRAL-MOSQUE'
+  AND NOT EXISTS (
+    SELECT 1
+    FROM public.halls AS current_location
+    WHERE current_location.code = 'DIU-CENTRAL-MOSQUE'
+  );
+
+UPDATE public.halls AS legacy_location
+SET is_active = FALSE
+WHERE legacy_location.code = 'CENTRAL-MOSQUE'
+  AND EXISTS (
+    SELECT 1
+    FROM public.halls AS current_location
+    WHERE current_location.code = 'DIU-CENTRAL-MOSQUE'
+  );
+
+INSERT INTO public.halls (
+  code, name_en, name_bn, name_ar, location_kind, launch_status, is_active
+)
 VALUES
   (
     'YKSG-2',
-    'Younus Khan Scholars'' Garden 2 (YKSG-2)',
-    'ইউনুস খান স্কলারস গার্ডেন-২ (YKSG-2)',
-    'سكن يونس خان للعلماء ٢ (YKSG-2)',
+    'YKSG-2',
+    'YKSG-2',
+    'YKSG-2',
+    'residential_hall',
+    'planned',
     TRUE
   ),
   (
     'YKSG-1',
-    'Younus Khan Scholars'' Garden 1 (YKSG-1)',
-    'ইউনুস খান স্কলারস গার্ডেন-১ (YKSG-1)',
-    'سكن يونس خان للعلماء ١ (YKSG-1)',
+    'YKSG-1',
+    'YKSG-1',
+    'YKSG-1',
+    'residential_hall',
+    'planned',
     TRUE
   ),
   (
     'YKSG-3',
-    'Younus Khan Scholars'' Garden 3 (YKSG-3)',
-    'ইউনুস খান স্কলারস গার্ডেন-৩ (YKSG-3)',
-    'سكن يونس خان للعلماء ٣ (YKSG-3)',
+    'YKSG-3',
+    'YKSG-3',
+    'YKSG-3',
+    'residential_hall',
+    'planned',
     TRUE
   ),
   (
-    'CENTRAL-MOSQUE',
-    'Central Mosque',
-    'কেন্দ্রীয় মসজিদ',
-    'المسجد المركزي',
+    'DIU-CENTRAL-MOSQUE',
+    'DIU Central Mosque',
+    'DIU কেন্দ্রীয় মসজিদ',
+    'مسجد DIU المركزي',
+    'central_mosque',
+    'planned',
     TRUE
   )
-ON CONFLICT DO NOTHING;
+ON CONFLICT (code) DO UPDATE SET
+  name_en = EXCLUDED.name_en,
+  name_bn = EXCLUDED.name_bn,
+  name_ar = EXCLUDED.name_ar,
+  location_kind = EXCLUDED.location_kind,
+  is_active = TRUE;
+
+UPDATE public.halls
+SET name_en = code,
+    name_bn = code,
+    name_ar = code,
+    location_kind = 'residential_hall'
+WHERE code IN ('YKSG-1', 'YKSG-2', 'YKSG-3');
+
+UPDATE public.halls
+SET name_en = 'DIU Central Mosque',
+    name_bn = 'DIU কেন্দ্রীয় মসজিদ',
+    name_ar = 'مسجد DIU المركزي',
+    location_kind = 'central_mosque',
+    launch_status = 'planned',
+    is_active = TRUE
+WHERE code = 'DIU-CENTRAL-MOSQUE';
+
+UPDATE public.halls
+SET is_active = FALSE
+WHERE code NOT IN ('YKSG-1', 'YKSG-2', 'YKSG-3', 'DIU-CENTRAL-MOSQUE');
 
 INSERT INTO public.site_settings (key, value)
 VALUES
@@ -664,6 +731,30 @@ VALUES
     8, TRUE
   )
 ON CONFLICT DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS public.activity_locations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  activity_id UUID NOT NULL REFERENCES public.activities(id) ON DELETE CASCADE,
+  hall_id UUID NOT NULL REFERENCES public.halls(id) ON DELETE CASCADE,
+  status public.lifecycle_status NOT NULL DEFAULT 'planned',
+  is_published BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_by UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (activity_id, hall_id)
+);
+
+INSERT INTO public.activity_locations (activity_id, hall_id, status, is_published)
+SELECT a.id, h.id, 'planned', TRUE
+FROM public.activities a
+CROSS JOIN public.halls h
+WHERE h.code IN ('YKSG-1', 'YKSG-2', 'YKSG-3', 'DIU-CENTRAL-MOSQUE')
+ON CONFLICT (activity_id, hall_id) DO NOTHING;
+
+CREATE INDEX IF NOT EXISTS idx_activity_locations_hall_status
+  ON public.activity_locations (hall_id, status);
+CREATE INDEX IF NOT EXISTS idx_announcements_hall_published
+  ON public.announcements (hall_id, is_published);
 
 CREATE OR REPLACE FUNCTION public.current_admin_role()
 RETURNS public.admin_role_type
@@ -767,6 +858,56 @@ ALTER TABLE public.prayer_times ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.feedback ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.activity_locations ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read published activity locations" ON public.activity_locations;
+CREATE POLICY "Public read published activity locations" ON public.activity_locations
+  FOR SELECT TO anon, authenticated
+  USING (
+    is_published = TRUE
+    AND EXISTS (
+      SELECT 1
+      FROM public.halls h
+      WHERE h.id = activity_locations.hall_id
+        AND h.is_active = TRUE
+    )
+  );
+
+DROP POLICY IF EXISTS "Authorized manage activity locations" ON public.activity_locations;
+CREATE POLICY "Authorized manage activity locations" ON public.activity_locations
+  FOR ALL TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM public.admin_roles ar
+      WHERE ar.user_id = auth.uid()
+        AND ar.is_active = TRUE
+        AND ar.role::TEXT IN (
+          'super_admin',
+          'diu_wide_coordinator',
+          'coordinator',
+          'hall_coordinator',
+          'central_mosque_coordinator',
+          'content_manager'
+        )
+    )
+  )
+  WITH CHECK (
+    EXISTS (
+      SELECT 1
+      FROM public.admin_roles ar
+      WHERE ar.user_id = auth.uid()
+        AND ar.is_active = TRUE
+        AND ar.role::TEXT IN (
+          'super_admin',
+          'diu_wide_coordinator',
+          'coordinator',
+          'hall_coordinator',
+          'central_mosque_coordinator',
+          'content_manager'
+        )
+    )
+  );
 
 DROP POLICY IF EXISTS "Public read active halls" ON public.halls;
 DROP POLICY IF EXISTS "Super Admin manage halls" ON public.halls;
@@ -914,20 +1055,20 @@ CREATE POLICY "Authenticated admins insert audit_logs" ON public.audit_logs
 
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 GRANT SELECT ON
-  public.halls, public.activities, public.events, public.announcements, public.prayer_times,
+  public.halls, public.activities, public.activity_locations, public.events, public.announcements, public.prayer_times,
   public.site_settings
   TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON
   public.halls, public.profiles, public.admin_roles, public.registrations,
   public.volunteers, public.wakeup_requests, public.buddy_matches, public.room_consents,
-  public.activities, public.events, public.event_registrations, public.announcements,
+  public.activities, public.activity_locations, public.events, public.event_registrations, public.announcements,
   public.prayer_times, public.feedback, public.site_settings
   TO authenticated;
 GRANT SELECT, INSERT ON public.audit_logs TO authenticated;
 GRANT ALL PRIVILEGES ON
   public.halls, public.profiles, public.admin_roles, public.registrations,
   public.volunteers, public.wakeup_requests, public.buddy_matches, public.room_consents,
-  public.activities, public.events, public.event_registrations, public.announcements,
+  public.activities, public.activity_locations, public.events, public.event_registrations, public.announcements,
   public.prayer_times, public.feedback, public.site_settings, public.audit_logs
   TO service_role;
 GRANT USAGE, SELECT, UPDATE ON SEQUENCE public.registration_ref_seq TO service_role;

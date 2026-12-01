@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, Noto_Sans_Bengali, Amiri } from 'next/font/google';
+import { Inter, Noto_Sans_Bengali, Amiri, Noto_Naskh_Arabic } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -19,6 +19,12 @@ const amiri = Amiri({
   subsets: ['arabic'],
   weight: ['400', '700'],
   variable: '--font-amiri',
+  display: 'swap',
+});
+const notoNaskhArabic = Noto_Naskh_Arabic({
+  subsets: ['arabic'],
+  weight: ['400', '700'],
+  variable: '--font-noto-naskh-arabic',
   display: 'swap',
 });
 
@@ -83,7 +89,7 @@ export default async function LocaleLayout({
     <html
       lang={typedLocale}
       dir={typedLocale === 'ar' ? 'rtl' : 'ltr'}
-      className={`${inter.variable} ${notoBengali.variable} ${amiri.variable}`}
+      className={`${inter.variable} ${notoBengali.variable} ${amiri.variable} ${notoNaskhArabic.variable}`}
       suppressHydrationWarning
     >
       <body className={`${brand.fontClass} min-h-screen flex flex-col bg-parchment text-forest antialiased leading-relaxed`}>

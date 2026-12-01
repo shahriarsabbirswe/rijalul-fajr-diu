@@ -33,9 +33,9 @@ CREATE TABLE public.halls (
 INSERT INTO public.halls (code, name_en, name_bn, name_ar, is_active)
 VALUES (
   'YKSG-2',
-  'Younus Khan Scholars'' Garden 2 (YKSG-2)',
-  'ইউনুস খান স্কলারস গার্ডেন-২ (YKSG-2)',
-  'سكن يونس خان للعلماء ٢ (YKSG-2)',
+  'YKSG-2',
+  'YKSG-2',
+  'YKSG-2',
   TRUE
 );
 

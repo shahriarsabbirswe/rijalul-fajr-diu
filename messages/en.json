@@ -8,15 +8,17 @@
     "roadmap": "Roadmap",
     "events": "Events",
     "join": "Join Us",
+    "participantDashboard": "Participant Dashboard",
     "contact": "Contact",
-    "privacy": "Privacy Policy",
-    "coordinatorPortal": "Coordinator Portal"
+    "privacy": "Privacy Policy"
   },
   "hero": {
     "title": "RIJALUL FAJR",
     "subtitle": "Men of Fajr",
     "tagline": "Rise Together. Pray Together. Grow Together.",
-    "description": "RIJALUL FAJR is currently beginning with a pilot initiative among students residing in YKSG-2 Hall. Future expansion will depend on readiness, coordination, and necessary permissions.",
+    "description": "A Global Call for Fajr, Brotherhood & Personal Growth.",
+    "supportingText1": "RIJALUL FAJR represents a shared commitment among Muslims to uphold Fajr prayer, strengthen brotherhood, pursue Islamic knowledge, and grow together in faith, character, and discipline.",
+    "supportingText2": "It is a call to build a generation of Muslims who value their relationship with Allah, support one another, and strive to live with purpose and responsibility.",
     "ctaJoin": "Join the Initiative",
     "ctaActivities": "Explore Activities",
     "ctaGuidelines": "Read Guidelines"
@@ -37,8 +39,12 @@
     "loadError": "Prayer timetable data could not be loaded. Please try again later."
   },
   "home": {
-    "introHeading": "About the Initiative",
-    "introBody": "RIJALUL FAJR is currently beginning with a pilot initiative among students residing in YKSG-2 Hall. Future expansion will depend on readiness, coordination, and necessary permissions.",
+    "introHeading": "RIJALUL FAJR at DIU",
+    "aboutInitiativeHeading": "About the Initiative",
+    "aboutInitiativeBody": "Students at Daffodil International University are participating in the activities of RIJALUL FAJR within the DIU community, focusing on Fajr prayer, brotherhood, Islamic learning, mutual support, and personal development.",
+    "introBody": "Students at Daffodil International University are participating in the activities of RIJALUL FAJR within the DIU community, focusing on Fajr prayer, brotherhood, Islamic learning, mutual support, and personal development.",
+    "diuActivities": "Planned activities focus on Fajr prayer, brotherhood, Islamic learning, mutual support, and personal development.",
+    "diuLocations": "The platform supports activities across YKSG-1, YKSG-2, YKSG-3, and the DIU Central Mosque. Adding a location does not mean activities have started there.",
     "coreActivitiesHeading": "Core Activities",
     "viewAllActivities": "View All Activities",
     "wakeupHeading": "Wake-Up Buddy System",
@@ -48,51 +54,58 @@
     "noEventsYet": "No upcoming events are scheduled right now. Check back soon for future DIU Chapter activities.",
     "eventsLoadError": "Upcoming events could not be loaded right now. Please try again later.",
     "joinHeading": "Ready to Rise Together?",
-    "joinBody": "Registration is for interested participants in the YKSG-2 Hall pilot. Participation is voluntary and requires no invitation.",
+    "joinBody": "Registration is supported for YKSG-1, YKSG-2, YKSG-3, and DIU Central Mosque. The YKSG-2 Hall pilot is the current confirmed scope; activities at other locations remain planned until launch is confirmed.",
     "contactHeading": "Questions or Feedback?",
     "contactBody": "Send a confidential question, correction, pause, withdrawal, or data-deletion request through the contact form."
   },
   "hadith": {
     "title": "Virtue of Fajr Prayer",
-    "arabic": "مَنْ صَلَّى صَلَاةَ الصُّبْحِ فَهُوَ فِي ذِمَّةِ اللَّهِ فَلَا يَطْلُبَنَّكُمُ اللَّهُ مِنْ ذِمَّتِهِ بِشَيْءٍ فَإِنَّهُ مَنْ يَطْلُبْهُ مِنْ ذِمَّتِهِ بِشَيْءٍ يُدْرِكْهُ ثُمَّ يَكُبَّهُ عَلَى وَجْهِهِ فِي نَارِ جَهَنَّمَ",
-    "text": "Whoever prays the Fajr prayer is under Allah’s protection. So do not violate anything of Allah’s protection; for whoever Allah calls to account concerning His protection, He will seize him and cast him face-first into the Fire of Hell.",
-    "source": "Sahih Muslim 657b • Narrated by Jundub ibn Abdullah (RA)"
+    "excerptLabel": "Core meaning — short excerpt",
+    "coreMeaning": "Whoever performs the Fajr prayer is under the protection and covenant of Allah.",
+    "reference": "Sahih Muslim · Hadith 657b",
+    "expand": "View original Hadith & full details",
+    "collapse": "Hide details",
+    "fullArabic": "عَنْ أَنَسِ بْنِ سِيرِينَ، قَالَ سَمِعْتُ جُنْدَبًا الْقَسْرِيَّ، يَقُولُ قَالَ رَسُولُ اللَّهِ ﷺ: «مَنْ صَلَّى صَلَاةَ الصُّبْحِ فَهُوَ فِي ذِمَّةِ اللَّهِ، فَلَا يَطْلُبَنَّكُمُ اللَّهُ مِنْ ذِمَّتِهِ بِشَيْءٍ، فَإِنَّهُ مَنْ يَطْلُبْهُ مِنْ ذِمَّتِهِ بِشَيْءٍ يُدْرِكْهُ، ثُمَّ يَكُبَّهُ عَلَى وَجْهِهِ فِي نَارِ جَهَنَّمَ»",
+    "fullTranslation": "Anas b. Sirin reported: I heard Jundab b. Qasri (Jundub ibn Abdullah, RA) saying that the Messenger of Allah (ﷺ) said: \"He who offers the dawn (Fajr) prayer is under the protection of Allah. Let not Allah call you to account for anything regarding His protection, for if He calls anyone to account for anything regarding His protection, He will overtake him and then throw him flat on his face into the Hell-fire.\"",
+    "narrator": "Narrator: Jundub ibn Abdullah (RA)",
+    "sourceLink": "Read in Sahih Muslim 657b"
   },
   "faq": {
     "heading": "Frequently Asked Questions",
-    "subtitle": "Quick answers about the pilot scope, prayer times, and participation.",
-    "question1": "What is RIJALUL FAJR — DIU CHAPTER?",
-    "answer1": "RIJALUL FAJR is currently beginning with a pilot initiative among students residing in YKSG-2 Hall. Future expansion will depend on readiness, coordination, and necessary permissions. It is an independent, voluntary, non-political student initiative and is not officially endorsed by DIU.",
-    "question2": "How do I check prayer times for the pilot location?",
-    "answer2": "Use the home page timetable for YKSG-2 Hall. Its schedule appears only when the hall is active and the timetable is verified.",
-    "question3": "How does the Wake-Up Buddy Call system work, and what does “Not Interested” mean?",
-    "answer3": "Callers volunteer to call up to three Seekers before Fajr. Matching is within the same hall and prioritizes the same floor. Both means you can call and receive calls. Not Interested excludes you from wake-up calls while keeping you welcome in Fajr circles and events.",
+    "subtitle": "Quick answers about supported locations, prayer times, and voluntary participation.",
+    "question1": "What is RIJALUL FAJR?",
+    "answer1": "RIJALUL FAJR is a shared call among Muslims to uphold Fajr, brotherhood, Islamic learning, and personal growth. RIJALUL FAJR at DIU is its independent, voluntary, non-political local student chapter. Its platform supports YKSG-1, YKSG-2, YKSG-3, and DIU Central Mosque; the Stage 1 YKSG-2 Hall pilot is the local scope, and it is not officially operated or endorsed by DIU.",
+    "question2": "How do I check prayer times by location?",
+    "answer2": "Use the home page timetable to choose YKSG-1, YKSG-2, YKSG-3, or DIU Central Mosque. Each location has its own schedule, shown as verified only after an authorized coordinator confirms it.",
+    "question3": "How does the Wake-Up Buddy system work?",
+    "answer3": "Choose one of three roles: I Can Wake Others (caller), I Need a Wake-Up Call (receiver), or Both. Set your availability to Active or Paused in the Participant Dashboard. Matching is within the same hall, with same-floor pairings prioritized when In-Person Room Knock is selected.",
     "question4": "Are my phone number and personal details kept private?",
-    "answer4": "Phone numbers and room details are never published publicly. Only authorized coordinators can access the information needed for consented wake-up coordination.",
-    "question5": "Can coordinators knock on room doors for Fajr?",
-    "answer5": "Only when 100% of the room's occupants have explicitly consented and there are zero objections. Otherwise, reminders are strictly by phone call or message."
+    "answer4": "Phone numbers and room details are never published publicly. Coordinators and a matched buddy may see only details needed for coordination after the required consent and approval. Room details are disclosed only when every room occupant has consented to knocking.",
+    "question5": "Can a matched participant knock on a room door for Fajr?",
+    "answer5": "Only when every room occupant has explicitly consented and there are zero objections. Without unanimous room consent, no one may knock; use an approved phone call or message instead. No one may enter a room."
   },
   "about": {
     "heading": "About RIJALUL FAJR",
-    "linguisticNote": "Linguistic Reference: The name comes from the Arabic phrase «رجال الفجر» (Rijalul Fajr), meaning 'Men of Fajr' — symbolizing consistency in dawn prayer and moral character.",
+    "linguisticNote": "Students at Daffodil International University are participating in the activities of RIJALUL FAJR within the DIU community, focusing on Fajr prayer, brotherhood, Islamic learning, mutual support, and personal development.",
     "nonPoliticalTitle": "Independent & Non-Political Notice",
-    "nonPoliticalBody": "RIJALUL FAJR is currently beginning with a pilot initiative among students residing in YKSG-2 Hall. Future expansion will depend on readiness, coordination, and necessary permissions. It is independent, voluntary, and non-political, and is not officially operated or endorsed by Daffodil International University.",
-    "visionTitle": "Vision",
-    "visionBody": "To nurture a Fajr-centered, ethical, and disciplined student generation connected to the mosque and beneficial to society.",
-    "missionTitle": "Mission",
-    "missionBody": "The initial YKSG-2 Hall pilot aims to encourage congregational Fajr prayer, authentic Quran and Sunnah learning, mutual brotherhood, and personal growth.",
-    "valuesTitle": "Core Values",
+    "nonPoliticalBody": "The Stage 1 YKSG-2 Hall pilot is the planned local scope for activities at DIU. These activities are independent, voluntary, and non-political, and are not officially operated or endorsed by Daffodil International University.",
+    "purposeTitle": "Our Purpose",
+    "purposeBody": "To encourage congregational Fajr prayer, authentic Quran and Sunnah learning, mutual brotherhood, discipline, and personal growth through a supportive student community.",
+    "visionTitle": "Our Vision",
+    "visionBody": "To connect students across YKSG-1, YKSG-2, YKSG-3, and the DIU Central Mosque, then gradually extend the values of Fajr, brotherhood, and personal development to local youth and nearby community mosques.",
+    "journeyTitle": "Our Journey",
+    "valuesTitle": "5 Core Principles",
     "values": [
-      "Ikhlas (Sincerity): Acting solely for the pleasure of Allah.",
-      "Istiqamah (Consistency): Valuing steady daily habits over temporary enthusiasm.",
-      "Ukhwah (Brotherhood): Supporting one another with kindness and respect.",
-      "Hikmah (Wisdom): Encouraging gently without shame, coercion, or public judgment.",
-      "Discipline: Respecting time, quiet hours, and academic excellence."
+      "Consistency (Istiqamah): Encouraging punctuality, discipline, and regular Fajr participation.",
+      "Brotherhood (Ukhuwah): Building mutual respect, care, cooperation, and meaningful relationships.",
+      "Knowledge & Character: Encouraging Quran recitation, authentic Hadith learning, reflection, and ethical growth.",
+      "Fajr & Personal Growth: Using peaceful early hours for study, research, skills, and personal development.",
+      "Voluntary Participation & Mutual Respect: Respecting individual circumstances, university regulations, mosque guidelines, privacy, and permissions."
     ]
   },
   "activities": {
     "heading": "Activities & Programs",
-    "subtitle": "Every unstarted activity is marked Planned; nothing is presented as active without confirmation.",
+    "subtitle": "Activities can be planned for one or more of the four supported locations. Each location remains Planned until a responsible coordinator confirms launch.",
     "coreLabel": "Core Activities",
     "futureLabel": "Future Activities",
     "loadError": "Activities could not be loaded right now. Please try again later.",
@@ -101,7 +114,7 @@
         "slug": "fajr-together",
         "category": "core",
         "title": "Fajr Together",
-        "description": "Planned: a voluntary YKSG-2 Hall activity centered on praying Fajr together."
+        "description": "Planned: an optional Fajr gathering that can be assigned to supported locations; it is not active at a location until confirmed by its responsible coordinator."
       },
       {
         "slug": "after-fajr-circle",
@@ -155,7 +168,8 @@
   },
   "wakeup": {
     "heading": "Wake-Up Buddy System",
-    "subtitle": "A consent-based pilot. Use the Contact page to request a pause, resumption, or withdrawal from wake-up coordination.",
+    "subtitle": "Consent-based Wake-Up Buddy coordination is for residential halls only. Use the Contact page to request a pause, resumption, or withdrawal.",
+    "scopeNote": "The DIU Central Mosque is a separate mosque location; residential hall room-based Wake-Up Buddy procedures do not apply there.",
     "flowTitle": "Pause, Resume, or Withdraw",
     "flowBody": "Use Contact → Wake-Up Support and include your registration reference and request. Coordinators review the request and update or stop wake-up coordination; you may withdraw consent at any time.",
     "contactLink": "Contact the coordinators",
@@ -172,7 +186,66 @@
       "If even one roommate objects or has not consented, use personal phone calls or messages only.",
       "Never enter any room.",
       "Room consent records remain strictly private to authorized Wake-Up Coordinators."
-    ]
+    ],
+    "hallBlock": "Hall Block",
+    "room": "Room",
+    "canWakeInPerson": "Can wake others in person",
+    "highPriority": "High priority",
+    "inPersonBuddyRequestReason": "Requires in-person room knock buddy"
+  },
+  "wakeupNotifications": {
+    "matchSuggested": {
+      "title": "Wake-Up Buddy Match Suggested",
+      "message": "A Wake-Up Buddy match has been suggested. Review it in your Participant Dashboard and confirm your consent."
+    },
+    "matchApproved": {
+      "title": "Wake-Up Buddy Match Approved",
+      "message": "Your Wake-Up Buddy match is active. You may now contact your matched participant using the approved contact method."
+    },
+    "matchRejected": {
+      "title": "Wake-Up Buddy Match Not Approved",
+      "message": "Your suggested Wake-Up Buddy match was not approved. No contact details were shared."
+    },
+    "matchCancelled": {
+      "title": "Wake-Up Buddy Match Cancelled",
+      "message": "A coordinator cancelled your Wake-Up Buddy match. Do not make further calls for this match."
+    },
+    "matchPaused": {
+      "title": "Wake-Up Buddy Match Paused",
+      "message": "Your Wake-Up Buddy match has been paused. No calls should be made until it is resumed."
+    },
+    "matchCompleted": {
+      "title": "Wake-Up Buddy Match Completed",
+      "message": "A coordinator marked your Wake-Up Buddy match as completed."
+    },
+    "matchStatusChanged": {
+      "title": "Wake-Up Buddy Match Updated",
+      "message": "Your Wake-Up Buddy match status changed to {status}."
+    },
+    "changeResolved": {
+      "title": "Buddy Change Request Resolved",
+      "message": "A coordinator reviewed and resolved your Wake-Up Buddy change request."
+    },
+    "changeRejected": {
+      "title": "Buddy Change Request Update",
+      "message": "A coordinator reviewed your Wake-Up Buddy change request but could not approve it."
+    },
+    "inPersonPreferenceChanged": {
+      "title": "Buddy Prefers an In-Person Wake-Up",
+      "message": "Your buddy now prefers an in-person room knock. Location: {location}. Room details are shared only after mutual consent. Knock only if every room occupant explicitly consents; never enter a room."
+    },
+    "inPersonMatchSuggested": {
+      "title": "In-Person-Capable Buddy Suggested",
+      "message": "An in-person-capable Wake-Up Buddy has been suggested for you. The match needs both participants' consent and coordinator approval before it becomes active."
+    },
+    "inPersonMatchEnded": {
+      "title": "Buddy Match Reassigned",
+      "message": "The previous Wake-Up Buddy match was closed because an in-person-capable buddy was requested. Do not make further calls for that match."
+    },
+    "inPersonRequestQueued": {
+      "title": "Priority In-Person Buddy Request",
+      "message": "Your request for an in-person-capable Wake-Up Buddy has been prioritized for Hall Coordinator review."
+    }
   },
   "guidelines": {
     "heading": "Community Guidelines",
@@ -187,8 +260,8 @@
     ]
   },
   "roadmap": {
-    "heading": "Pilot & Expansion Roadmap",
-    "subtitle": "RIJALUL FAJR is currently beginning with a pilot initiative among students residing in YKSG-2 Hall. Future expansion will depend on readiness, coordination, and necessary permissions.",
+    "heading": "DIU Locations & Expansion Roadmap",
+    "subtitle": "The platform supports YKSG-1, YKSG-2, YKSG-3, and the DIU Central Mosque. The Stage 1 YKSG-2 Hall pilot is current; other locations remain planned until launch is confirmed.",
     "stages": [
       {
         "badge": "Initial Phase",
@@ -202,8 +275,8 @@
       },
       {
         "badge": "Proposed",
-        "title": "Stage 3 — Other DIU Halls",
-        "desc": "Extend voluntary coordination to additional residential halls upon readiness."
+        "title": "Stage 3 — YKSG-1, YKSG-3 & DIU Central Mosque",
+        "desc": "These locations are supported on the platform; activities remain planned until the responsible coordinator confirms launch and any required permissions."
       },
       {
         "badge": "Proposed",
@@ -228,12 +301,15 @@
   },
   "join": {
     "heading": "Join the Initiative",
-    "subtitle": "RIJALUL FAJR is currently beginning with a pilot initiative among students residing in YKSG-2 Hall. Future expansion will depend on readiness, coordination, and necessary permissions. Registration is currently for interested YKSG-2 Hall residents.",
+    "subtitle": "The platform supports registration for YKSG-1, YKSG-2, YKSG-3, and DIU Central Mosque. The Stage 1 YKSG-2 Hall pilot is the current confirmed scope; activities at other locations remain planned until launch is confirmed.",
     "fullName": "Full Name",
     "department": "Department",
     "hall": "Hall / Current Residence",
-    "floorNumber": "Floor Number (optional)",
-    "noLocations": "YKSG-2 Hall is not currently available for registration.",
+    "hallBlock": "Hall Block",
+    "selectHallBlock": "Select block",
+    "floorNumber": "Floor Number",
+    "roomNumber": "Room Number",
+    "noLocations": "No supported location is currently available for registration.",
     "phoneNumber": "Phone Number (BD 11-digit)",
     "preferredLanguage": "Preferred Language",
     "participationPreference": "Participation Preference",
@@ -242,29 +318,212 @@
     "both": "Both",
     "wakeupPreference": "Wake-Up Buddy Preference",
     "caller": "I Can Wake Others",
-    "seeker": "I Need a Wake-Up Call",
+    "receiver": "I Need a Wake-Up Call",
     "wakeupBoth": "Both",
-    "none": "Not Interested",
-    "wakeupConsentNote": "Choosing Caller, Seeker, or Both is your explicit consent to wake-up coordination. You can request a pause, resumption, or withdrawal through Contact.",
+    "wakeupConsentNote": "Wake-Up Buddy participation is optional. Select one of the three options to opt in; you can request a pause, resumption, or withdrawal through Contact.",
+    "preferredWakeupTime": "Preferred Wake-Up Time (Asia/Dhaka)",
+    "preferredContactMethod": "Preferred Contact Method",
+    "selectContactMethod": "Select a contact method",
+    "phoneCall": "Phone Call",
+    "whatsappMessage": "WhatsApp Message",
+    "inPersonRoom": "In-Person Room Knock",
+    "roomSharingNote": "Your room number is shared with your matched buddy only after both participants consent and a coordinator approves the match. Knocking is allowed only when every room occupant has explicitly consented. No one may enter a room.",
+    "phonePlaceholder": "01XXXXXXXXX or +8801XXXXXXXXX",
     "privacyConsent": "I agree to the Privacy Policy and Community Guidelines and consent to the use of my information for the preferences selected above.",
     "submit": "Submit Registration",
     "submitting": "Submitting...",
     "successTitle": "Registration Confirmed",
-    "successBody": "Your registration has been recorded privately. Keep your Reference ID for future inquiries:",
+    "successBody": "Your registration has been recorded privately. Save your Reference ID (RF-2026-XXXX) for coordinator support. Use your mobile number to log in to your Participant Dashboard.",
+    "participantDashboardLogin": "Open Participant Dashboard",
+    "duplicatePhoneLoginLink": "Log in to your Participant Dashboard",
     "errors": {
       "nameMin": "Please enter your full name.",
       "nameMax": "Your full name must be 120 characters or fewer.",
       "departmentRequired": "Please enter your department.",
-      "floorInvalid": "Enter a whole floor number from 1 to 25, or leave it blank.",
+      "hallBlockRequired": "Select a valid hall block (A, B, or C).",
+      "floorRequired": "Enter your floor number.",
+      "floorInvalid": "Enter a whole floor number from 1 to 25.",
       "hallRequired": "Please select a hall.",
-      "HALL_UNAVAILABLE": "Registration is currently limited to active YKSG-2 Hall residents.",
-      "phoneInvalid": "Enter a valid 11-digit Bangladesh mobile number (e.g., 017XXXXXXXX).",
-      "DUPLICATE_PHONE": "This phone number is already registered. Contact the coordinators to correct or update your registration.",
+      "HALL_UNAVAILABLE": "The selected location is not currently available for registration.",
+      "WAKEUP_UNAVAILABLE_FOR_MOSQUE": "Residential Wake-Up Buddy options are not available for mosque-only participants.",
+      "phoneInvalid": "Enter a valid Bangladesh mobile number (e.g., 017XXXXXXXX or +88017XXXXXXXX).",
+      "DUPLICATE_PHONE": "This mobile number already has a registration. Log in using your mobile number instead.",
       "privacyConsentRequired": "You must accept the Privacy Policy to register.",
-      "wakeupConsentRequired": "Please confirm separate Wake-Up Buddy consent for your selected preference.",
+      "wakeupTimeRequired": "Choose a preferred Wake-Up time.",
+      "wakeupTimeInvalid": "Enter a valid time.",
+      "contactMethodRequired": "Choose a preferred contact method.",
+      "roomNumberRequired": "Enter your room number.",
+      "roomNumberMax": "Your room number must be 20 characters or fewer.",
       "RATE_LIMITED": "Too many attempts. Please wait a few minutes and try again.",
       "REGISTRATION_CLOSED": "Registration is currently paused by coordinators.",
       "SERVER_ERROR": "Unable to complete registration right now. Please try again."
+    }
+  },
+  "participantLogin": {
+    "heading": "Participant Dashboard Login",
+    "subtitle": "Enter the mobile number used for your registration.",
+    "phoneNumber": "Mobile Number",
+    "phonePlaceholder": "01XXXXXXXXX or +8801XXXXXXXXX",
+    "submit": "Continue",
+    "submitting": "Verifying...",
+    "invalidCredentials": "No eligible registration matches that mobile number. Check it and try again.",
+    "rateLimited": "Too many sign-in attempts. Please wait 15 minutes and try again.",
+    "serverError": "Unable to sign in right now. Please try again later."
+  },
+  "participantDashboard": {
+    "heading": "Participant Dashboard",
+    "subtitle": "Manage your Wake-Up Buddy preferences, matches, schedule, and privacy.",
+    "sectionNavigation": "Participant dashboard sections",
+    "sections": {
+      "overview": "Overview",
+      "buddy": "My Buddy",
+      "needToWake": "I Wake",
+      "willWake": "I Am Woken",
+      "schedule": "Daily Schedule",
+      "notifications": "Notifications",
+      "preferences": "Preferences",
+      "privacy": "Privacy"
+    },
+    "referenceId": "Reference ID",
+    "fullName": "Name",
+    "department": "Department",
+    "location": "Location",
+    "phoneNumber": "Registered Phone Number",
+    "floorNumber": "Floor",
+    "roomNumber": "Room Number",
+    "wakeupPreference": "Wake-Up Buddy Preference",
+    "preferredWakeupTime": "Preferred Wake-Up Time",
+    "preferredContactMethod": "Preferred Contact Method",
+    "approvedContactMethod": "Preferred contact method",
+    "availabilityStatus": "Availability",
+    "maxAssignees": "Maximum Wake-Up Matches",
+    "counterpartName": "Wake-Up Buddy",
+    "scheduledTime": "Scheduled Time",
+    "notSet": "Not set",
+    "signOut": "Sign Out",
+    "loadError": "Your dashboard could not be loaded. Please try again later.",
+    "detailsLoadWarning": "Some dashboard details could not be loaded. Available sections remain accessible; please try again later.",
+    "roomKnockingUnavailable": "Room details are shown only after both participants consent, a coordinator approves the match, and every room occupant consents to knocking. No one may enter a room.",
+    "actionErrors": {
+      "invalidInput": "Please review your information and try again.",
+      "preferences": "Unable to save your preferences right now. Please try again.",
+      "availability": "Unable to update your participation status right now. Please try again.",
+      "withdraw": "Unable to withdraw from Wake-Up coordination right now. Please try again.",
+      "notification": "Unable to update this notification right now. Please try again.",
+      "callStatus": "Unable to save the call status right now. Please try again.",
+      "consent": "Unable to save your consent right now. Please try again."
+    },
+    "overview": {
+      "profileTitle": "My Registration",
+      "buddySummary": "Wake-Up Buddy Summary",
+      "peopleNeedToWake": "People I Need to Wake",
+      "peopleWillWakeMe": "People Who Will Wake Me",
+      "preferredWakeupTime": "Personal Wake-Up Reminder"
+    },
+    "match": {
+      "noMatches": "There are no buddy matches for your registration yet.",
+      "consentToMatch": "I consent to this buddy match",
+      "otherConsentPending": "The other participant's consent is still pending. Their identity and details remain hidden.",
+      "adminApprovalPending": "Both participants have consented. Contact details remain hidden until an administrator approves this match.",
+      "changeRequestTitle": "Request Buddy Change",
+      "changeRequestReason": "Tell the coordinators why you are requesting a change.",
+      "changeRequestSubmit": "Send request",
+      "cancel": "Cancel",
+      "changeRequestSent": "Your request was sent to the coordinators.",
+      "changeRequestPending": "You already have a pending request for this match.",
+      "changeRequestError": "Unable to send the request. Please try again."
+    },
+    "people": {
+      "noAssignments": "There are no current assignments in this section.",
+      "notApplicable": "This section does not apply to your selected Wake-Up Buddy preference.",
+      "detailsAfterConsent": "Buddy details will appear after both participants consent.",
+      "preferredWakeupTime": "Preferred wake-up time",
+      "expectedWakeupTime": "Your requested wake-up time",
+      "call": "Call",
+      "messageOnWhatsApp": "Message on WhatsApp",
+      "updateCallStatus": "Update call status",
+      "saveCallStatus": "Save status"
+    },
+    "schedule": {
+      "heading": "Today's Prayer and Wake-Up Schedule",
+      "fajrStart": "Fajr prayer start",
+      "fajrJamaat": "Congregational Fajr",
+      "personalReminder": "Your personal reminder",
+      "timezone": "Timetable timezone",
+      "verification": "Timetable verification",
+      "verified": "Verified",
+      "unverified": "Unverified",
+      "timesUnavailable": "Not available",
+      "reminderPreserved": "Your personal reminder is separate from prayer timetable updates and will not be changed when those times change.",
+      "todayStatus": "Today's Call Status",
+      "callStatus": "Call status",
+      "noSchedule": "There are no active, approved buddy calls scheduled for today.",
+      "approvedMatch": "Approved Wake-Up Buddy match",
+      "callerUpdatesStatus": "The assigned caller updates this status."
+    },
+    "callStatus": {
+      "pending": "Pending",
+      "called": "Called",
+      "answered": "Answered",
+      "no_answer": "No Answer",
+      "completed": "Completed"
+    },
+    "notifications": {
+      "empty": "You have no notifications.",
+      "markRead": "Mark as read"
+    },
+    "preferences": {
+      "heading": "My Wake-Up Preferences",
+      "role": "Participation preference",
+      "wakeupTime": "Preferred wake-up time",
+      "contactMethod": "Preferred contact method",
+      "location": "Residential hall",
+      "hallBlock": "Hall block",
+      "floorNumber": "Floor number",
+      "roomNumber": "Room number",
+      "canWakeInPerson": "I can wake others in person",
+      "canWakeInPersonHelp": "Only callers and participants who selected Both can enable this capability.",
+      "choose": "Choose an option",
+      "residentialOnly": "Wake-Up Buddy matching is available only for residential halls, not the DIU Central Mosque.",
+      "roomSharingNote": "Your room number is shared with your matched buddy only after mutual consent and coordinator approval. Knocking is allowed only when every room occupant has explicitly consented. No one may enter a room.",
+      "inPersonKept": "Your current buddy supports in-person wake-ups and has been notified. Room details remain private unless mutual consent and coordinator approval are in place.",
+      "inPersonReassigned": "You have been reassigned to an in-person-capable buddy. The new match needs both participants' consent and coordinator approval before it becomes active.",
+      "inPersonQueued": "Your request has been prioritized for an in-person-capable buddy. A Hall Coordinator will review the assignment.",
+      "save": "Save preferences",
+      "availability": "Participation availability",
+      "pause": "Pause participation",
+      "resume": "Resume participation",
+      "withdrawn": "You have withdrawn from Wake-Up Buddy coordination. Contact a coordinator if you wish to rejoin."
+    },
+    "privacy": {
+      "heading": "Privacy & Consent",
+      "registrationConsent": "Registration privacy consent",
+      "wakeupConsent": "Wake-Up Buddy consent",
+      "consented": "Given",
+      "notConsented": "Not given",
+      "withdrawTitle": "Leave Wake-Up Buddy coordination",
+      "withdrawBody": "Withdrawing will stop your Wake-Up Buddy participation and cancel your open matches. Your event registration is not removed.",
+      "withdrawButton": "Review withdrawal",
+      "confirmBody": "This action cannot be undone from the dashboard. Your open matches will be cancelled and your Wake-Up Buddy consent withdrawn.",
+      "confirmWithdraw": "Confirm withdrawal"
+    },
+    "status": {
+      "waiting": "Waiting",
+      "suggested": "Suggested",
+      "awaiting_consent": "Awaiting consent",
+      "active": "Active",
+      "paused": "Paused",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "caller": "I Can Wake Others",
+      "receiver": "I Need a Wake-Up Call",
+      "both": "Both",
+      "withdrawn": "Withdrawn"
+    },
+    "contactMethod": {
+      "phone_call": "Phone Call",
+      "whatsapp": "WhatsApp Message",
+      "in_person_room": "In-Person Room Knock"
     }
   },
   "contact": {
@@ -297,7 +556,7 @@
     "sections": [
       {
         "title": "1. Minimal Data Collection",
-        "body": "We collect only the information required to coordinate voluntary Fajr activities: name, department, YKSG-2 Hall residence, optional floor number, phone number, language preference, and explicit consent timestamps."
+        "body": "We collect only the information required to coordinate voluntary Fajr activities: name, department, selected location, and hall block, floor, room number, phone number, language preference, and explicit consent timestamps for residential hall participants."
       },
       {
         "title": "2. Strict Confidentiality",
@@ -323,7 +582,12 @@
     "home": "Return to home"
   },
   "footer": {
-    "disclaimer": "RIJALUL FAJR is an independent, voluntary, non-political student initiative and is not officially operated or endorsed by Daffodil International University.",
-    "rights": "All rights reserved."
+    "disclaimer": "RIJALUL FAJR at DIU is an independent, voluntary, non-political student chapter and is not officially operated or endorsed by Daffodil International University.",
+    "rights": "All rights reserved.",
+    "creditName": "Shahriar Sabbir",
+    "creditRole": "Initiator & Digital Platform Coordinator",
+    "creditOrganization": "RIJALUL FAJR at DIU",
+    "portfolioLabel": "Portfolio",
+    "portfolioUrl": "https://shahriar-sabbir-portfolio.vercel.app/"
   }
 }

@@ -19,6 +19,8 @@ A multilingual Next.js and Supabase web application for a voluntary, non-politic
 - `/[locale]/roadmap` — Five-stage pilot and expansion roadmap
 - `/[locale]/events` — Published Supabase events and announcements, with honest empty states
 - `/[locale]/join` — Registration for active locations
+- `/[locale]/dashboard/login` — Participant login using the registered mobile number
+- `/[locale]/dashboard` — Private participant dashboard for matches, schedules, notifications, preferences, and consent
 - `/[locale]/contact` — Feedback and correction, withdrawal, and Wake-Up support requests
 - `/[locale]/privacy` — Privacy, Wake-Up consent, and room policies
 
@@ -49,10 +51,10 @@ Prerequisites: Node.js 20 or later, npm, and a Supabase project.
 
 4. Apply the database schema using one of these methods:
 
-   - Without an authenticated, linked Supabase CLI, run `supabase/apply_all_pending.sql` once in the Supabase SQL Editor. It is a rerunnable, consolidated alternative to the numbered migrations.
-   - Otherwise, apply `supabase/migrations/0001_initial_schema.sql` through `0005_dashboard_role_policies.sql` in filename order.
+   - Without an authenticated, linked Supabase CLI, run `supabase/apply_all_pending.sql`, then migrations `0007_participant_wakeup_access.sql`, `0008_participant_dashboard_workflows.sql`, and `0009_phase3_complete_permissions.sql` in the Supabase SQL Editor.
+   - Otherwise, apply migrations `0001_initial_schema.sql` through `0009_phase3_complete_permissions.sql` in filename order.
 
-   Both methods remove legacy identifier columns, enforce unique registration phone numbers, apply the role policies and grants, and add the planned activity catalog. If duplicate registration phone numbers exist, resolve them privately first; the scripts do not delete or merge participant data.
+   The consolidated setup covers the initial schema through migration 0006. Migration 0007 adds private Wake-Up preferences, buddy-match consent fields, logs, notifications, change requests, and participant access policies. Migration 0008 adds participant dashboard workflows and requires mutual match consent plus a separate administrator approval before activation/contact disclosure. Existing active matches are reset to awaiting consent because prior scheduling assignments did not record a distinct administrator approval. Migration 0009 scopes coordinator policies to assigned locations, enforces approval before activation, prevents duplicate open matches in either participant order, and grants the required database permissions. If duplicate registration phone numbers exist, resolve them privately first; the scripts do not delete or merge participant data.
 
    If public pages return `42501` permission errors, run `supabase/fix_public_prayer_timetable_access.sql` in the Supabase SQL Editor to restore read-only grants and published/verified RLS policies for public content.
 
@@ -88,7 +90,7 @@ The dashboard checks roles server-side and applies the same module permissions t
 - `wakeup_coordinator`
 - `content_manager`
 
-Participant contact details and room-consent records are limited to authorized dashboard modules. They are never published on public pages. Door knocking is prohibited unless every room occupant has explicitly consented and there are zero objections; entering rooms is prohibited.
+Participant dashboard sessions are signed, HTTP-only cookies issued after a registered mobile number is matched. Login accepts Bangladeshi mobile numbers in local or +880/880 format and rate-limits failed attempts. Each dashboard request reads only the registration associated with that session; its Reference ID remains visible in the dashboard overview for coordinator support. Another participant's identity/details are fetched only after both match-specific consents; their phone number and actionable contact link are fetched and shown only for an active match with both consents and a separate administrator approval. The participant dashboard includes match consent/change requests, an Asia/Dhaka schedule, daily call status, notifications, preference controls, pause/resume, and withdrawal. Participant contact details and room-consent records are never published on public pages. Door knocking is prohibited unless every room occupant has explicitly consented and there are zero objections; entering rooms is prohibited.
 
 ## Vercel Deployment
 

@@ -4,22 +4,25 @@ import { createSupabaseAdminClient, createSupabaseServerClient } from '@/lib/sup
 export type AdminRole =
   | 'super_admin'
   | 'coordinator'
+  | 'diu_wide_coordinator'
+  | 'hall_coordinator'
+  | 'central_mosque_coordinator'
   | 'wakeup_coordinator'
   | 'content_manager';
 
 export const MODULE_PERMISSIONS: Record<string, AdminRole[]> = {
-  overview: ['super_admin', 'coordinator', 'wakeup_coordinator', 'content_manager'],
-  participants: ['super_admin', 'coordinator'],
-  registrations: ['super_admin', 'coordinator'],
-  wakeup: ['super_admin', 'coordinator', 'wakeup_coordinator'],
-  room_consent: ['super_admin', 'wakeup_coordinator'],
-  activities: ['super_admin', 'coordinator', 'content_manager'],
-  events: ['super_admin', 'coordinator', 'content_manager'],
-  announcements: ['super_admin', 'coordinator', 'content_manager'],
-  volunteers: ['super_admin', 'coordinator'],
-  feedback: ['super_admin', 'coordinator', 'wakeup_coordinator'],
-  prayer_times: ['super_admin', 'coordinator'],
-  reports: ['super_admin', 'coordinator'],
+  overview: ['super_admin', 'diu_wide_coordinator', 'coordinator', 'hall_coordinator', 'central_mosque_coordinator', 'wakeup_coordinator', 'content_manager'],
+  participants: ['super_admin', 'diu_wide_coordinator', 'coordinator', 'hall_coordinator', 'central_mosque_coordinator'],
+  registrations: ['super_admin', 'diu_wide_coordinator', 'coordinator', 'hall_coordinator', 'central_mosque_coordinator'],
+  wakeup: ['super_admin', 'diu_wide_coordinator', 'coordinator', 'hall_coordinator', 'wakeup_coordinator'],
+  room_consent: ['super_admin', 'diu_wide_coordinator', 'coordinator', 'hall_coordinator', 'wakeup_coordinator'],
+  activities: ['super_admin', 'diu_wide_coordinator', 'coordinator', 'hall_coordinator', 'central_mosque_coordinator', 'content_manager'],
+  events: ['super_admin', 'diu_wide_coordinator', 'coordinator', 'hall_coordinator', 'central_mosque_coordinator', 'content_manager'],
+  announcements: ['super_admin', 'diu_wide_coordinator', 'coordinator', 'hall_coordinator', 'central_mosque_coordinator', 'content_manager'],
+  volunteers: ['super_admin', 'diu_wide_coordinator', 'coordinator', 'hall_coordinator', 'central_mosque_coordinator'],
+  feedback: ['super_admin', 'diu_wide_coordinator', 'coordinator', 'hall_coordinator', 'central_mosque_coordinator', 'wakeup_coordinator'],
+  prayer_times: ['super_admin', 'diu_wide_coordinator', 'coordinator', 'hall_coordinator', 'central_mosque_coordinator'],
+  reports: ['super_admin', 'diu_wide_coordinator', 'coordinator', 'hall_coordinator', 'central_mosque_coordinator'],
   admin_roles: ['super_admin'],
   settings: ['super_admin'],
   audit_logs: ['super_admin'],
@@ -29,6 +32,7 @@ export interface AuthenticatedAdmin {
   userId: string;
   email: string;
   role: AdminRole;
+  assignedHallId: string | null;
 }
 
 export async function requireAdminRole(
@@ -49,7 +53,7 @@ export async function requireAdminRole(
 
   const { data: roleRow, error: roleError } = await adminClient
     .from('admin_roles')
-    .select('role, is_active')
+    .select('role, is_active, assigned_hall_id')
     .eq('user_id', user.id)
     .eq('is_active', true)
     .single();
@@ -61,6 +65,9 @@ export async function requireAdminRole(
 
   const validRoles: AdminRole[] = [
     'super_admin',
+    'diu_wide_coordinator',
+    'hall_coordinator',
+    'central_mosque_coordinator',
     'coordinator',
     'wakeup_coordinator',
     'content_manager',
@@ -73,7 +80,25 @@ export async function requireAdminRole(
     redirect('/admin/dashboard?error=forbidden');
   }
 
-  return { userId: user.id, email: user.email ?? '', role };
+  return {
+    userId: user.id,
+    email: user.email ?? '',
+    role,
+    assignedHallId: roleRow.assigned_hall_id,
+  };
+}
+
+export function assertAdminCanAccessHall(
+  admin: AuthenticatedAdmin,
+  hallId: string
+) {
+  if (
+    (admin.role === 'hall_coordinator' ||
+      admin.role === 'central_mosque_coordinator') &&
+    (!admin.assignedHallId || admin.assignedHallId !== hallId)
+  ) {
+    throw new Error('You are not authorized to manage this location.');
+  }
 }
 
 export async function recordAuditLog(params: {

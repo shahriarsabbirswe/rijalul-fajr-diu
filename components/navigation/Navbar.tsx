@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Menu, X, Lock } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { BrandWordmark } from '@/components/branding/BrandWordmark';
 import { LocaleSwitcher } from '@/components/navigation/LocaleSwitcher';
 import type { AppLocale } from '@/lib/i18n/brand';
@@ -22,9 +22,11 @@ export function Navbar({ locale }: { locale: AppLocale }) {
 
   const links = [
     { href: `/${locale}`, label: t('home') },
+    { href: `/${locale}/about`, label: t('about') },
     { href: `/${locale}/activities`, label: t('activities') },
     { href: `/${locale}/events`, label: t('events') },
     { href: `/${locale}/join`, label: t('join') },
+    { href: `/${locale}/dashboard`, label: t('participantDashboard') },
     { href: `/${locale}/contact`, label: t('contact') },
   ];
 
@@ -58,14 +60,6 @@ export function Navbar({ locale }: { locale: AppLocale }) {
 
           <div className="flex items-center gap-2 whitespace-nowrap">
             <LocaleSwitcher currentLocale={locale} />
-            <Link
-              href="/admin/login"
-              prefetch={true}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-gold/40 px-3 py-1.5 text-xs font-semibold text-gold hover:bg-forest-light transition-transform duration-100 active:scale-95"
-            >
-              <Lock className="h-3.5 w-3.5" />
-              <span>{t('coordinatorPortal')}</span>
-            </Link>
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -106,17 +100,6 @@ export function Navbar({ locale }: { locale: AppLocale }) {
               </Link>
             ))}
           </nav>
-          <div className="pt-2 border-t border-gold/20">
-            <Link
-              href="/admin/login"
-              prefetch={true}
-              onClick={() => setOpen(false)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold transition-transform duration-100 active:scale-95"
-            >
-              <Lock className="h-3.5 w-3.5" />
-              <span>{t('coordinatorPortal')}</span>
-            </Link>
-          </div>
         </div>
       )}
     </header>

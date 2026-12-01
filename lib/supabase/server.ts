@@ -31,12 +31,16 @@ export async function createSupabaseServerClient() {
  * Server-only privileged client. NEVER import this file in Client Components.
  */
 export function createSupabaseAdminClient() {
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceRoleKey) {
     throw new Error('Missing SUPABASE_SERVICE_ROLE_KEY on server.');
+  }
+  if (serviceRoleKey === process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    throw new Error('SUPABASE_SERVICE_ROLE_KEY must not be the anon key.');
   }
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY,
+    serviceRoleKey,
     {
       auth: {
         autoRefreshToken: false,

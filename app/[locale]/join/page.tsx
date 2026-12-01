@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { RegistrationForm } from '@/components/forms/RegistrationForm';
 import type { AppLocale } from '@/lib/i18n/brand';
+import { DIU_LOCATION_CODES, sortDiuLocations } from '@/lib/i18n/locations';
 
 export default async function JoinPage({
   params,
@@ -15,9 +16,9 @@ export default async function JoinPage({
 
   const { data: halls, error } = await supabase
     .from('halls')
-    .select('id, code, name_en, name_bn, name_ar')
-    .eq('code', 'YKSG-2')
+    .select('id, code, location_kind')
     .eq('is_active', true)
+    .in('code', [...DIU_LOCATION_CODES])
     .order('code');
 
   if (error) {
@@ -31,7 +32,7 @@ export default async function JoinPage({
         <p className="text-sm sm:text-base text-forest/80">{t('subtitle')}</p>
       </div>
 
-      <RegistrationForm locale={typedLocale} halls={halls ?? []} />
+      <RegistrationForm locale={typedLocale} halls={sortDiuLocations(halls ?? [])} />
     </div>
   );
 }
