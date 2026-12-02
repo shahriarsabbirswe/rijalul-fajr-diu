@@ -4,15 +4,20 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { requireAdminRole, MODULE_PERMISSIONS } from '@/lib/permissions/rbac';
 import {
   createBuddyMatch,
+  deleteBuddyMatchAdmin,
+  deleteParticipantAdmin,
   rejectSuggestedBuddyMatch,
   resolveBuddyChangeRequest,
   runAutoBuddyMatch,
   signOutAdmin,
+  updateBuddyMatchAdmin,
   updateBuddyMatchStatus,
+  updateParticipantAdmin,
   upsertRoomConsent,
 } from '@/app/actions/admin-actions';
 import { AdminDataModule, type AdminModuleRow } from '@/components/admin/AdminDataModule';
 import { AdminLanguageSwitcher } from '@/components/admin/AdminLanguageSwitcher';
+import { ConfirmDeleteButton } from '@/components/admin/ConfirmDeleteButton';
 import { TimetableManager } from '@/components/admin/TimetableManager';
 import { getAdminLocale, getAdminMessages } from '@/lib/i18n/admin';
 import {
@@ -20,7 +25,7 @@ import {
   getDiuLocationLabel,
   sortDiuLocations,
 } from '@/lib/i18n/locations';
-import '@/app/globals.css';
+
 
 type WakeupParticipant = {
   id: string;
@@ -806,7 +811,7 @@ export default async function AdminDashboardPage({
             )}
 
             <div className="overflow-x-auto rounded-xl border border-parchment-border">
-              <table className="w-full min-w-[980px] text-start text-xs">
+              <table className="w-full min-w-[1120px] text-start text-xs">
                 <thead className="bg-parchment">
                   <tr>
                     <th className="p-3">{messages.wakeup.name}</th>
@@ -819,6 +824,7 @@ export default async function AdminDashboardPage({
                     <th className="p-3">{messages.wakeup.canWakeInPerson}</th>
                     <th className="p-3">{messages.wakeup.availability}</th>
                     <th className="p-3">{messages.wakeup.assigned}</th>
+                    <th className="p-3">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-parchment-border">
@@ -853,11 +859,145 @@ export default async function AdminDashboardPage({
                       </td>
                       <td className="p-3">{valueLabels[participant.availability_status] ?? participant.availability_status}</td>
                       <td className="p-3">{assignedCountByCaller.get(participant.id) ?? 0} / {participant.max_assignees}</td>
+                      <td className="p-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <details className="relative">
+                            <summary className="cursor-pointer list-none rounded-lg border border-forest px-2.5 py-1.5 font-semibold hover:bg-parchment">
+                              Edit
+                            </summary>
+                            <form
+                              action={updateParticipantAdmin}
+                              className="mt-2 w-72 space-y-2 rounded-xl border border-parchment-border bg-white p-3 shadow-lg"
+                            >
+                              <input type="hidden" name="registrationId" value={participant.id} />
+                              <div>
+                                <label className="block font-semibold">Name</label>
+                                <input
+                                  type="text"
+                                  name="fullName"
+                                  defaultValue={participant.full_name}
+                                  required
+                                  className="mt-0.5 w-full rounded border border-parchment-border px-2 py-1"
+                                />
+                              </div>
+                              <div className="grid grid-cols-3 gap-1.5">
+                                <div>
+                                  <label className="block font-semibold">Block</label>
+                                  <select
+                                    name="hallBlock"
+                                    defaultValue={participant.hall_block ?? ''}
+                                    className="mt-0.5 w-full rounded border border-parchment-border px-1.5 py-1"
+                                  >
+                                    <option value="">—</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                  </select>
+                                </div>
+                                <div>
+                                  <label className="block font-semibold">Floor</label>
+                                  <input
+                                    type="number"
+                                    name="floorNumber"
+                                    min={1}
+                                    max={25}
+                                    defaultValue={participant.floor_number ?? ''}
+                                    className="mt-0.5 w-full rounded border border-parchment-border px-2 py-1"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block font-semibold">Room</label>
+                                  <input
+                                    type="text"
+                                    name="roomNumber"
+                                    defaultValue={participant.room_number ?? ''}
+                                    className="mt-0.5 w-full rounded border border-parchment-border px-2 py-1"
+                                  />
+                                </div>
+                              </div>
+                              <div className="grid grid-cols-2 gap-1.5">
+                                <div>
+                                  <label className="block font-semibold">Role</label>
+                                  <select
+                                    name="preference"
+                                    defaultValue={participant.participation_preference}
+                                    className="mt-0.5 w-full rounded border border-parchment-border px-1.5 py-1"
+                                  >
+                                    <option value="caller">Caller</option>
+                                    <option value="receiver">Receiver</option>
+                                    <option value="both">Both</option>
+                                  </select>
+                                </div>
+                                <div>
+                                  <label className="block font-semibold">Wake Time</label>
+                                  <input
+                                    type="time"
+                                    name="preferredWakeupTime"
+                                    defaultValue={participant.preferred_wakeup_time?.slice(0, 5) ?? ''}
+                                    className="mt-0.5 w-full rounded border border-parchment-border px-2 py-1"
+                                  />
+                                </div>
+                              </div>
+                              <div className="grid grid-cols-2 gap-1.5">
+                                <div>
+                                  <label className="block font-semibold">Contact</label>
+                                  <select
+                                    name="contactMethod"
+                                    defaultValue={participant.preferred_contact_method ?? 'phone_call'}
+                                    className="mt-0.5 w-full rounded border border-parchment-border px-1.5 py-1"
+                                  >
+                                    <option value="phone_call">Phone Call</option>
+                                    <option value="whatsapp">WhatsApp</option>
+                                    <option value="in_person_room">In-Person Room</option>
+                                  </select>
+                                </div>
+                                <div>
+                                  <label className="block font-semibold">Status</label>
+                                  <select
+                                    name="availabilityStatus"
+                                    defaultValue={participant.availability_status}
+                                    className="mt-0.5 w-full rounded border border-parchment-border px-1.5 py-1"
+                                  >
+                                    <option value="active">Active</option>
+                                    <option value="paused">Paused</option>
+                                    <option value="withdrawn">Withdrawn</option>
+                                  </select>
+                                </div>
+                              </div>
+                              <div>
+                                <label className="block font-semibold">Max Seekers (1–3)</label>
+                                <input
+                                  type="number"
+                                  name="maxAssignees"
+                                  min={1}
+                                  max={3}
+                                  defaultValue={participant.max_assignees}
+                                  className="mt-0.5 w-full rounded border border-parchment-border px-2 py-1"
+                                />
+                              </div>
+                              <button
+                                type="submit"
+                                className="w-full rounded-lg bg-forest py-1.5 font-bold text-gold"
+                              >
+                                Save Changes
+                              </button>
+                            </form>
+                          </details>
+
+                          <form action={deleteParticipantAdmin}>
+                            <input type="hidden" name="registrationId" value={participant.id} />
+                            <ConfirmDeleteButton
+                              label="Delete"
+                              confirmMessage={`Delete participant "${participant.full_name}" and all their matches?`}
+                            />
+                          </form>
+                        </div>
+                      </td>
                     </tr>
                   ))}
                   {!filteredParticipants.length && (
                     <tr>
-                      <td colSpan={10} className="p-4 text-center text-forest/70">
+                      <td colSpan={11} className="p-4 text-center text-forest/70">
                         {messages.wakeup.noMatchingParticipants}
                       </td>
                     </tr>
@@ -982,6 +1122,97 @@ export default async function AdminDashboardPage({
                                   </button>
                                 </form>
                               )}
+
+                              <details className="w-full sm:w-auto">
+                                <summary className="cursor-pointer list-none rounded-lg border border-forest px-3 py-2 font-semibold hover:bg-white">
+                                  Edit Match
+                                </summary>
+                                <form
+                                  action={updateBuddyMatchAdmin}
+                                  className="mt-2 grid grid-cols-1 gap-2 rounded-xl border border-parchment-border bg-white p-3 sm:grid-cols-2"
+                                >
+                                  <input type="hidden" name="matchId" value={match.id} />
+                                  <div>
+                                    <label className="block font-semibold">Caller</label>
+                                    <select
+                                      name="callerRegistrationId"
+                                      defaultValue={match.caller_registration_id}
+                                      className="mt-0.5 w-full rounded border border-parchment-border px-2 py-1"
+                                    >
+                                      {participants
+                                        .filter(
+                                          (p) =>
+                                            p.hall_id === match.hall_id &&
+                                            ['caller', 'both'].includes(p.participation_preference)
+                                        )
+                                        .map((p) => (
+                                          <option key={p.id} value={p.id}>
+                                            {p.full_name}
+                                          </option>
+                                        ))}
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label className="block font-semibold">Receiver</label>
+                                    <select
+                                      name="receiverRegistrationId"
+                                      defaultValue={match.receiver_registration_id}
+                                      className="mt-0.5 w-full rounded border border-parchment-border px-2 py-1"
+                                    >
+                                      {participants
+                                        .filter(
+                                          (p) =>
+                                            p.hall_id === match.hall_id &&
+                                            ['receiver', 'both'].includes(p.participation_preference)
+                                        )
+                                        .map((p) => (
+                                          <option key={p.id} value={p.id}>
+                                            {p.full_name}
+                                          </option>
+                                        ))}
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label className="block font-semibold">Wake Time</label>
+                                    <input
+                                      type="time"
+                                      name="scheduledTime"
+                                      defaultValue={match.scheduled_time?.slice(0, 5) ?? ''}
+                                      className="mt-0.5 w-full rounded border border-parchment-border px-2 py-1"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-semibold">Status</label>
+                                    <select
+                                      name="status"
+                                      defaultValue={match.status}
+                                      className="mt-0.5 w-full rounded border border-parchment-border px-2 py-1"
+                                    >
+                                      <option value="suggested">Suggested</option>
+                                      <option value="awaiting_consent">Awaiting Consent</option>
+                                      <option value="active">Active</option>
+                                      <option value="paused">Paused</option>
+                                      <option value="completed">Completed</option>
+                                      <option value="cancelled">Cancelled</option>
+                                    </select>
+                                  </div>
+                                  <button
+                                    type="submit"
+                                    className="sm:col-span-2 rounded-lg bg-forest py-1.5 font-bold text-gold"
+                                  >
+                                    Save Match
+                                  </button>
+                                </form>
+                              </details>
+
+                              <form action={deleteBuddyMatchAdmin}>
+                                <input type="hidden" name="matchId" value={match.id} />
+                                <ConfirmDeleteButton
+                                  label="Delete"
+                                  confirmMessage="Delete this buddy match permanently?"
+                                  className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 font-semibold text-red-800 hover:bg-red-100"
+                                />
+                              </form>
                             </div>
                           </div>
                         </article>

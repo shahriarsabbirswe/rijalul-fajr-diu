@@ -913,15 +913,15 @@ export async function resolveBuddyChangeRequest(formData: FormData) {
     .maybeSingle();
   if (requestError) throw new Error(requestError.message);
   if (!request || request.status !== 'pending') {
-    throw new Error('This Buddy change request is no longer pending.');
+    throw new Error('Select a pending Buddy change request.');
   }
 
   const match = request.match_id
     ? await getMatchForAdmin(supabase, request.match_id)
     : null;
-  const requestHallId = match?.hall_id ?? request.hall_id;
-  if (!requestHallId) throw new Error('The Buddy change request has no assigned location.');
-  assertAdminCanAccessHall(admin, requestHallId);
+  if (match) assertAdminCanAccessHall(admin, match.hall_id);
+  else if (request.hall_id) assertAdminCanAccessHall(admin, request.hall_id);
+
   if (
     match &&
     resolution === 'resolved' &&
@@ -981,5 +981,264 @@ export async function resolveBuddyChangeRequest(formData: FormData) {
     [request.registration_id],
     resolution === 'resolved' ? 'changeResolved' : 'changeRejected'
   );
+  revalidatePath('/admin/dashboard');
+}
+
+export async function updateParticipantAdmin(formData: FormData) {
+  const admin = await requireAdminRole([
+    'super_admin',
+    'diu_wide_coordinator',
+    'coordinator',
+    'hall_coordinator',
+    'wakeup_coordinator',
+  ]);
+  const supabase = await createSupabaseServerClient();
+
+  const registrationId = String(formData.get('registrationId') ?? '').trim();
+  const fullName = String(formData.get('fullName') ?? '').trim();
+  const hallBlockRaw = String(formData.get('hallBlock') ?? '').trim();
+  const hallBlock = ['A', 'B', 'C'].includes(hallBlockRaw) ? hallBlockRaw : null;
+  const floorRaw = String(formData.get('floorNumber') ?? '').trim();
+  const floorNumber = floorRaw ? Number(floorRaw) : null;
+  const roomNumber = String(formData.get('roomNumber') ?? '').trim() || null;
+  const preference = String(formData.get('preference') ?? '').trim() as
+    | 'caller'
+    | 'receiver'
+    | 'both';
+  const preferredWakeupTime = String(formData.get('preferredWakeupTime') ?? '').trim() || null;
+  const contactMethod = String(formData.get('contactMethod') ?? '').trim() as
+    | 'phone_call'
+    | 'whatsapp'
+    | 'in_person_room';
+  const availabilityStatus = String(formData.get('availabilityStatus') ?? '').trim() as
+    | 'active'
+    | 'paused'
+    | 'withdrawn';
+  const maxAssignees = Math.min(3, Math.max(1, Number(formData.get('maxAssignees') ?? 1) || 1));
+
+  if (
+    !UUID_PATTERN.test(registrationId) ||
+    !fullName ||
+    !['caller', 'receiver', 'both'].includes(preference) ||
+    !['phone_call', 'whatsapp', 'in_person_room'].includes(contactMethod) ||
+    !['active', 'paused', 'withdrawn'].includes(availabilityStatus)
+  ) {
+    throw new Error('Invalid participant details.');
+  }
+
+  const { data: existing, error: fetchError } = await supabase
+    .from('registrations')
+    .select('id, hall_id')
+    .eq('id', registrationId)
+    .maybeSingle();
+
+  if (fetchError || !existing) {
+    throw new Error(fetchError?.message ?? 'Participant not found.');
+  }
+  assertAdminCanAccessHall(admin, existing.hall_id);
+
+  const legacyPreference = preference === 'receiver' ? 'seeker' : preference;
+  const canWakeInPerson =
+    preference !== 'receiver' && contactMethod === 'in_person_room';
+
+  const { error: regError } = await supabase
+    .from('registrations')
+    .update({
+      full_name: fullName,
+      hall_block: hallBlock,
+      floor_number: floorNumber,
+      room_number: roomNumber,
+      wakeup_preference: legacyPreference,
+      share_room_on_consent: contactMethod === 'in_person_room',
+      can_wake_in_person: canWakeInPerson,
+    })
+    .eq('id', registrationId);
+
+  if (regError) throw new Error(`Unable to update participant: ${regError.message}`);
+
+  const { error: prefError } = await supabase
+    .from('participant_wakeup_preferences')
+    .update({
+      participation_preference: preference,
+      preferred_wakeup_time: preferredWakeupTime,
+      preferred_contact_method: contactMethod,
+      availability_status: availabilityStatus,
+      max_assignees: maxAssignees,
+      can_wake_in_person: canWakeInPerson,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('registration_id', registrationId);
+
+  if (prefError) throw new Error(`Unable to update wake-up preferences: ${prefError.message}`);
+
+  await supabase
+    .from('wakeup_requests')
+    .update({
+      role_preference: legacyPreference,
+      floor_number: floorNumber,
+      status:
+        availabilityStatus === 'paused'
+          ? 'paused'
+          : availabilityStatus === 'withdrawn'
+            ? 'cancelled'
+            : 'active',
+      updated_at: new Date().toISOString(),
+    })
+    .eq('registration_id', registrationId);
+
+  await recordAuditLog({
+    actorId: admin.userId,
+    actorRole: admin.role,
+    action: 'UPDATE_PARTICIPANT',
+    targetTable: 'registrations',
+    targetId: registrationId,
+    metadata: { fullName, preference, availabilityStatus },
+  });
+
+  revalidatePath('/admin/dashboard');
+}
+
+export async function deleteParticipantAdmin(formData: FormData) {
+  const admin = await requireAdminRole([
+    'super_admin',
+    'diu_wide_coordinator',
+    'coordinator',
+    'hall_coordinator',
+    'wakeup_coordinator',
+  ]);
+  const supabase = await createSupabaseServerClient();
+  const registrationId = String(formData.get('registrationId') ?? '').trim();
+
+  if (!UUID_PATTERN.test(registrationId)) {
+    throw new Error('Invalid participant ID.');
+  }
+
+  const { data: existing, error: fetchError } = await supabase
+    .from('registrations')
+    .select('id, full_name, hall_id')
+    .eq('id', registrationId)
+    .maybeSingle();
+
+  if (fetchError || !existing) {
+    throw new Error(fetchError?.message ?? 'Participant not found.');
+  }
+  assertAdminCanAccessHall(admin, existing.hall_id);
+
+  const { error: deleteError } = await supabase
+    .from('registrations')
+    .delete()
+    .eq('id', registrationId);
+
+  if (deleteError) {
+    throw new Error(`Unable to delete participant: ${deleteError.message}`);
+  }
+
+  await recordAuditLog({
+    actorId: admin.userId,
+    actorRole: admin.role,
+    action: 'DELETE_PARTICIPANT',
+    targetTable: 'registrations',
+    targetId: registrationId,
+    metadata: { fullName: existing.full_name, hallId: existing.hall_id },
+  });
+
+  revalidatePath('/admin/dashboard');
+}
+
+export async function updateBuddyMatchAdmin(formData: FormData) {
+  const admin = await requireAdminRole([
+    'super_admin',
+    'diu_wide_coordinator',
+    'coordinator',
+    'hall_coordinator',
+    'wakeup_coordinator',
+  ]);
+  const supabase = await createSupabaseServerClient();
+
+  const matchId = String(formData.get('matchId') ?? '').trim();
+  const callerRegistrationId = String(formData.get('callerRegistrationId') ?? '').trim();
+  const receiverRegistrationId = String(formData.get('receiverRegistrationId') ?? '').trim();
+  const scheduledTime = String(formData.get('scheduledTime') ?? '').trim() || null;
+  const status = String(formData.get('status') ?? '').trim();
+
+  if (
+    !UUID_PATTERN.test(matchId) ||
+    !UUID_PATTERN.test(callerRegistrationId) ||
+    !UUID_PATTERN.test(receiverRegistrationId) ||
+    callerRegistrationId === receiverRegistrationId ||
+    !['suggested', 'awaiting_consent', 'active', 'paused', 'completed', 'cancelled'].includes(
+      status
+    )
+  ) {
+    throw new Error('Please select valid, distinct caller and receiver participants.');
+  }
+
+  const existingMatch = await getMatchForAdmin(supabase, matchId);
+  assertAdminCanAccessHall(admin, existingMatch.hall_id);
+
+  const { error } = await supabase
+    .from('buddy_matches')
+    .update({
+      caller_registration_id: callerRegistrationId,
+      receiver_registration_id: receiverRegistrationId,
+      seeker_registration_id: receiverRegistrationId,
+      scheduled_time: scheduledTime,
+      status,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', matchId);
+
+  if (error) {
+    throw new Error(`Unable to update buddy match: ${error.message}`);
+  }
+
+  await recordAuditLog({
+    actorId: admin.userId,
+    actorRole: admin.role,
+    action: 'UPDATE_BUDDY_MATCH',
+    targetTable: 'buddy_matches',
+    targetId: matchId,
+    metadata: { callerRegistrationId, receiverRegistrationId, scheduledTime, status },
+  });
+
+  revalidatePath('/admin/dashboard');
+}
+
+export async function deleteBuddyMatchAdmin(formData: FormData) {
+  const admin = await requireAdminRole([
+    'super_admin',
+    'diu_wide_coordinator',
+    'coordinator',
+    'hall_coordinator',
+    'wakeup_coordinator',
+  ]);
+  const supabase = await createSupabaseServerClient();
+  const matchId = String(formData.get('matchId') ?? '').trim();
+
+  if (!UUID_PATTERN.test(matchId)) {
+    throw new Error('Invalid match ID.');
+  }
+
+  const existingMatch = await getMatchForAdmin(supabase, matchId);
+  assertAdminCanAccessHall(admin, existingMatch.hall_id);
+
+  const { error } = await supabase
+    .from('buddy_matches')
+    .delete()
+    .eq('id', matchId);
+
+  if (error) {
+    throw new Error(`Unable to delete buddy match: ${error.message}`);
+  }
+
+  await recordAuditLog({
+    actorId: admin.userId,
+    actorRole: admin.role,
+    action: 'DELETE_BUDDY_MATCH',
+    targetTable: 'buddy_matches',
+    targetId: matchId,
+    metadata: { hallId: existingMatch.hall_id },
+  });
+
   revalidatePath('/admin/dashboard');
 }
