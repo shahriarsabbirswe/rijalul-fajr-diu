@@ -684,10 +684,10 @@ VALUES
   ),
   (
     'brotherhood-breakfast', 'core', 'planned',
-    'Brotherhood Breakfast', 'ভ্রাতৃত্বের নাশতা', 'إفطار الأخوّة',
+    'Mutual Support Breakfast', 'পারস্পরিক সহায়তার নাশতা', 'إفطار الدعم المتبادل',
     'Planned: an optional shared breakfast that encourages kindness and fellowship.',
-    'পরিকল্পিত: সৌহার্দ্য ও ভ্রাতৃত্ব বাড়াতে ঐচ্ছিকভাবে একসাথে নাশতা।',
-    'مخطط له: إفطار جماعي اختياري يعزز الألفة والأخوّة.',
+    'পরিকল্পিত: সৌহার্দ্য ও পারস্পরিক সহায়তা বাড়াতে ঐচ্ছিকভাবে একসাথে নাশতা।',
+    'مخطط له: إفطار جماعي اختياري يعزز الألفة والدعم المتبادل.',
     3, TRUE
   ),
   (
@@ -724,9 +724,9 @@ VALUES
   ),
   (
     'monthly-brotherhood-gathering', 'future', 'planned',
-    'Monthly Brotherhood Gathering', 'মাসিক ভ্রাতৃত্ব সমাবেশ', 'لقاء الأخوّة الشهري',
+    'Monthly Mutual Support Gathering', 'মাসিক পারস্পরিক সহায়তা সমাবেশ', 'لقاء الدعم المتبادل الشهري',
     'Planned future activity: an optional monthly gathering for fellowship and reflection.',
-    'ভবিষ্যৎ পরিকল্পনা: ভ্রাতৃত্ব ও ভাববিনিময়ের জন্য ঐচ্ছিক মাসিক সমাবেশ।',
+    'ভবিষ্যৎ পরিকল্পনা: পারস্পরিক সহায়তা ও ভাববিনিময়ের জন্য ঐচ্ছিক মাসিক সমাবেশ।',
     'نشاط مستقبلي مخطط له: لقاء شهري اختياري للتآلف والتأمل.',
     8, TRUE
   )

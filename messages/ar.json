@@ -134,7 +134,7 @@
         "description": "مخطط لها: حلقة قصيرة اختيارية للتأمل والتعلم النافع بعد صلاة الفجر."
       },
       {
-        "slug": "brotherhood-breakfast",
+        "slug": "mutual support-breakfast",
         "category": "core",
         "title": "فطور الأخوّة",
         "description": "مخطط له: فطور جماعي اختياري يعزز اللطف والأخوّة."
@@ -164,7 +164,7 @@
         "description": "مقترح مستقبلي: دعوة طوعية لممارسة الأعمال الصالحة والتأمل فيها."
       },
       {
-        "slug": "monthly-brotherhood-gathering",
+        "slug": "monthly-mutual support-gathering",
         "category": "future",
         "title": "لقاء الأخوّة الشهري",
         "description": "مقترح مستقبلي: لقاء اختياري للتآلف والتأمل."

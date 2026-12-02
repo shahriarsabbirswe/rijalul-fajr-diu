@@ -16,8 +16,8 @@
     "title": "RIJALUL FAJR",
     "subtitle": "Men of Fajr",
     "tagline": "Rise Together. Pray Together. Grow Together.",
-    "description": "A Global Call for Fajr, Brotherhood & Personal Growth.",
-    "supportingText1": "RIJALUL FAJR represents a shared commitment among Muslims to uphold Fajr prayer, strengthen brotherhood, pursue Islamic knowledge, and grow together in faith, character, and discipline.",
+    "description": "A Global Call for Fajr, Mutual Support & Personal Growth.",
+    "supportingText1": "RIJALUL FAJR represents a shared commitment among Muslims to uphold Fajr prayer, strengthen mutual support, pursue Islamic knowledge, and grow together in faith, character, and discipline.",
     "supportingText2": "It is a call to build a generation of Muslims who value their relationship with Allah, support one another, and strive to live with purpose and responsibility.",
     "ctaJoin": "Join the Initiative",
     "ctaActivities": "Explore Activities",
@@ -41,9 +41,9 @@
   "home": {
     "introHeading": "RIJALUL FAJR at DIU",
     "aboutInitiativeHeading": "About the Initiative",
-    "aboutInitiativeBody": "Students at Daffodil International University are participating in the activities of RIJALUL FAJR within the DIU community, focusing on Fajr prayer, brotherhood, Islamic learning, mutual support, and personal development.",
-    "introBody": "Students at Daffodil International University are participating in the activities of RIJALUL FAJR within the DIU community, focusing on Fajr prayer, brotherhood, Islamic learning, mutual support, and personal development.",
-    "diuActivities": "Planned activities focus on Fajr prayer, brotherhood, Islamic learning, mutual support, and personal development.",
+    "aboutInitiativeBody": "Students at Daffodil International University are participating in the activities of RIJALUL FAJR within the DIU community, focusing on Fajr prayer, mutual support, Islamic learning, mutual support, and personal development.",
+    "introBody": "Students at Daffodil International University are participating in the activities of RIJALUL FAJR within the DIU community, focusing on Fajr prayer, mutual support, Islamic learning, mutual support, and personal development.",
+    "diuActivities": "Planned activities focus on Fajr prayer, mutual support, Islamic learning, mutual support, and personal development.",
     "diuLocations": "The platform supports activities across YKSG-1, YKSG-2, YKSG-3, and the DIU Central Mosque. Adding a location does not mean activities have started there.",
     "coreActivitiesHeading": "Core Activities",
     "viewAllActivities": "View All Activities",
@@ -87,7 +87,7 @@
     "heading": "Frequently Asked Questions",
     "subtitle": "Quick answers about supported locations, prayer times, and voluntary participation.",
     "question1": "What is RIJALUL FAJR?",
-    "answer1": "RIJALUL FAJR is a shared call among Muslims to uphold Fajr, brotherhood, Islamic learning, and personal growth. RIJALUL FAJR at DIU is its independent, voluntary, non-political local student chapter. Its platform supports YKSG-1, YKSG-2, YKSG-3, and DIU Central Mosque; the Stage 1 YKSG-2 Hall pilot is the local scope, and it is not officially operated or endorsed by DIU.",
+    "answer1": "RIJALUL FAJR is a shared call among Muslims to uphold Fajr, mutual support, Islamic learning, and personal growth. RIJALUL FAJR at DIU is its independent, voluntary, non-political local student chapter. Its platform supports YKSG-1, YKSG-2, YKSG-3, and DIU Central Mosque; the Stage 1 YKSG-2 Hall pilot is the local scope, and it is not officially operated or endorsed by DIU.",
     "question2": "How do I check prayer times by location?",
     "answer2": "Use the home page timetable to choose YKSG-1, YKSG-2, YKSG-3, or DIU Central Mosque. Each location has its own schedule, shown as verified only after an authorized coordinator confirms it.",
     "question3": "How does the Wake-Up Buddy system work?",
@@ -97,18 +97,18 @@
   },
   "about": {
     "heading": "About RIJALUL FAJR",
-    "linguisticNote": "Students at Daffodil International University are participating in the activities of RIJALUL FAJR within the DIU community, focusing on Fajr prayer, brotherhood, Islamic learning, mutual support, and personal development.",
+    "linguisticNote": "Students at Daffodil International University are participating in the activities of RIJALUL FAJR within the DIU community, focusing on Fajr prayer, mutual support, Islamic learning, mutual support, and personal development.",
     "nonPoliticalTitle": "Independent & Non-Political Notice",
     "nonPoliticalBody": "The Stage 1 YKSG-2 Hall pilot is the planned local scope for activities at DIU. These activities are independent, voluntary, and non-political, and are not officially operated or endorsed by Daffodil International University.",
     "purposeTitle": "Our Purpose",
-    "purposeBody": "To encourage congregational Fajr prayer, authentic Quran and Sunnah learning, mutual brotherhood, discipline, and personal growth through a supportive student community.",
+    "purposeBody": "To encourage congregational Fajr prayer, authentic Quran and Sunnah learning, mutual mutual support, discipline, and personal growth through a supportive student community.",
     "visionTitle": "Our Vision",
-    "visionBody": "To connect students across YKSG-1, YKSG-2, YKSG-3, and the DIU Central Mosque, then gradually extend the values of Fajr, brotherhood, and personal development to local youth and nearby community mosques.",
+    "visionBody": "To connect students across YKSG-1, YKSG-2, YKSG-3, and the DIU Central Mosque, then gradually extend the values of Fajr, mutual support, and personal development to local youth and nearby community mosques.",
     "journeyTitle": "Our Journey",
     "valuesTitle": "5 Core Principles",
     "values": [
       "Consistency (Istiqamah): Encouraging punctuality, discipline, and regular Fajr participation.",
-      "Brotherhood (Ukhuwah): Building mutual respect, care, cooperation, and meaningful relationships.",
+      "Mutual Support (Ukhuwah): Building mutual respect, care, cooperation, and meaningful relationships.",
       "Knowledge & Character: Encouraging Quran recitation, authentic Hadith learning, reflection, and ethical growth.",
       "Fajr & Personal Growth: Using peaceful early hours for study, research, skills, and personal development.",
       "Voluntary Participation & Mutual Respect: Respecting individual circumstances, university regulations, mosque guidelines, privacy, and permissions."
@@ -134,9 +134,9 @@
         "description": "Planned: an optional, brief circle for reflection and beneficial learning after Fajr."
       },
       {
-        "slug": "brotherhood-breakfast",
+        "slug": "mutual support-breakfast",
         "category": "core",
-        "title": "Brotherhood Breakfast",
+        "title": "Mutual Support Breakfast",
         "description": "Planned: an optional shared breakfast that encourages kindness and fellowship."
       },
       {
@@ -164,9 +164,9 @@
         "description": "Future proposal: a voluntary prompt to practice and reflect on good deeds."
       },
       {
-        "slug": "monthly-brotherhood-gathering",
+        "slug": "monthly-mutual support-gathering",
         "category": "future",
-        "title": "Monthly Brotherhood Gathering",
+        "title": "Monthly Mutual Support Gathering",
         "description": "Future proposal: an optional gathering for fellowship and reflection."
       }
     ],
