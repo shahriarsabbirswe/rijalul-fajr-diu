@@ -307,7 +307,7 @@ export default async function AdminDashboardPage({
   );
   const hallById = new Map(orderedHalls.map((hall) => [hall.id, hall]));
   const participants = wakeupParticipants.flatMap((participant) =>
-    participant.participant_wakeup_preferences.map((preference) => ({
+    (Array.isArray(participant.participant_wakeup_preferences) ? participant.participant_wakeup_preferences : participant.participant_wakeup_preferences ? [participant.participant_wakeup_preferences] : []).map((preference) => ({
       id: participant.id,
       full_name: participant.full_name,
       hall_id: participant.hall_id,
