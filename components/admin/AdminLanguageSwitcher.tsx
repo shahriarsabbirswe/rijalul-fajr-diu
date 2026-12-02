@@ -1,16 +1,16 @@
 'use client';
 
-import type { AppLocale } from '@/lib/i18n/brand';
+import { isSupportedLocale, type ActiveLocale } from '@/lib/i18n/brand';
 import type { AdminMessages } from '@/lib/i18n/admin';
 
 export function AdminLanguageSwitcher({
   locale,
   messages,
 }: {
-  locale: AppLocale;
+  locale: ActiveLocale;
   messages: AdminMessages['locale'];
 }) {
-  function changeLocale(nextLocale: AppLocale) {
+  function changeLocale(nextLocale: ActiveLocale) {
     document.cookie = `admin_locale=${nextLocale}; path=/; max-age=31536000; samesite=lax`;
     window.location.reload();
   }
@@ -21,10 +21,14 @@ export function AdminLanguageSwitcher({
       <select
         aria-label={messages.label}
         value={locale}
-        onChange={(event) => changeLocale(event.target.value as AppLocale)}
+        onChange={(event) => {
+          if (isSupportedLocale(event.target.value)) {
+            changeLocale(event.target.value);
+          }
+        }}
         className="rounded-lg border border-gold/40 bg-forest px-2 py-1.5 text-parchment"
       >
-        {(['en', 'bn', 'ar'] as const).map((value) => (
+        {(['en', 'bn'] as const).map((value) => (
           <option key={value} value={value}>
             {messages.names[value]}
           </option>

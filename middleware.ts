@@ -12,6 +12,12 @@ const intlMiddleware = createIntlMiddleware({
 export async function middleware(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
 
+  if (pathname === '/ar' || pathname.startsWith('/ar/')) {
+    const englishUrl = request.nextUrl.clone();
+    englishUrl.pathname = pathname.replace(/^\/ar(?=\/|$)/, '/en');
+    return NextResponse.redirect(englishUrl);
+  }
+
   if (pathname.startsWith('/admin')) {
     let response = NextResponse.next({ request });
 

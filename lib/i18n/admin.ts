@@ -1,4 +1,4 @@
-import type { AppLocale } from '@/lib/i18n/brand';
+import type { ActiveLocale, AppLocale } from '@/lib/i18n/brand';
 
 const en = {
   locale: {
@@ -32,8 +32,8 @@ const en = {
         body: 'Participants choose Caller (I Can Wake Others), Receiver (I Need a Wake-Up Call), or Both, and set availability to Active or Paused. Auto-match pairs eligible participants in the same hall; same-floor pairings are prioritized when In-Person Room Knock is selected. Manual Assignment lets you choose participants directly.',
       },
       {
-        title: '3. Room Consent & Privacy Rules',
-        body: 'Never knock unless 100% of occupants have explicitly consented and there are zero objections in Private Room Consent Records. Otherwise, use an approved phone call or message. Never enter a room or share participant phone numbers publicly.',
+        title: '3. Participant Privacy & Consent Records',
+        body: 'Keep room-consent records private and limit participant details to authorized coordinators. Use the recorded consent status when managing in-person coordination.',
       },
     ],
     cards: {
@@ -192,7 +192,7 @@ const en = {
     cancelled: 'Cancelled',
   },
   consent: {
-    title: 'Private Room Consent Records (100% Consent Required to Knock)',
+    title: 'Private Room Consent Records',
     roomNumber: 'Room Number',
     floor: 'Floor',
     totalOccupants: 'Total Occupants',
@@ -270,8 +270,8 @@ const bn: AdminMessages = {
         body: 'অংশগ্রহণকারীরা কলার (আমি অন্যদের জাগাতে পারি), রিসিভার (আমার জাগানোর জন্য কল প্রয়োজন) অথবা উভয় ভূমিকা বেছে নেন এবং প্রাপ্যতা সক্রিয় বা বিরতিতে রাখেন। একই হলের অংশগ্রহণকারীদের মিল করা হয়; রুমে গিয়ে ডাকলে একই ফ্লোরকে অগ্রাধিকার দেওয়া হয়। হাতে নির্ধারণ থেকে অংশগ্রহণকারী বেছে নেওয়া যায়।',
       },
       {
-        title: '৩. কক্ষের সম্মতি ও গোপনীয়তার নিয়ম',
-        body: 'কক্ষের সব বাসিন্দা স্পষ্টভাবে সম্মতি না দিলে এবং কোনো আপত্তি না থাকলে দরজায় কড়া নাড়বেন না। অন্যথায় অনুমোদিত ফোনকল বা বার্তা ব্যবহার করুন। কোনো কক্ষে প্রবেশ করবেন না বা অংশগ্রহণকারীর ফোন নম্বর প্রকাশ্যে শেয়ার করবেন না।',
+        title: '৩. অংশগ্রহণকারীর গোপনীয়তা ও সম্মতির নথি',
+        body: 'কক্ষের সম্মতির নথি গোপন রাখুন এবং অংশগ্রহণকারীর তথ্য কেবল অনুমোদিত সমন্বয়কারীদের মধ্যে সীমিত রাখুন। সরাসরি সমন্বয় পরিচালনার সময় নথিভুক্ত সম্মতির অবস্থা ব্যবহার করুন।',
       },
     ],
     cards: {
@@ -430,7 +430,7 @@ const bn: AdminMessages = {
     cancelled: 'বাতিল',
   },
   consent: {
-    title: 'কক্ষের ব্যক্তিগত সম্মতির নথি (কড়া নাড়তে ১০০% সম্মতি আবশ্যক)',
+    title: 'কক্ষের ব্যক্তিগত সম্মতির নথি',
     roomNumber: 'কক্ষ নম্বর',
     floor: 'তলা',
     totalOccupants: 'মোট বাসিন্দা',
@@ -506,8 +506,8 @@ const ar: AdminMessages = {
         body: 'يختار المشاركون دور المتصل (أستطيع إيقاظ الآخرين) أو متلقي المكالمة (أحتاج إلى مكالمة إيقاظ) أو كليهما، ويضبطون التوفر على نشط أو متوقف مؤقتاً. تتم المطابقة داخل السكن نفسه، مع إعطاء الأولوية للطابق نفسه عند اختيار الإيقاظ بالحضور إلى الغرفة. يتيح التعيين اليدوي اختيار المشاركين مباشرة.',
       },
       {
-        title: '٣. موافقة الغرفة وقواعد الخصوصية',
-        body: 'لا تطرق الباب مطلقًا ما لم يوافق جميع الشاغلين صراحةً بنسبة ١٠٠٪ ومن دون أي اعتراض في سجلات موافقة الغرف الخاصة. وفي غير ذلك، استخدم اتصالاً هاتفياً أو رسالة معتمدة. لا تدخل أي غرفة ولا تشارك أرقام هواتف المشاركين علنًا.',
+        title: '٣. خصوصية المشاركين وسجلات الموافقة',
+        body: 'حافظ على سرية سجلات موافقة الغرف، واقصر تفاصيل المشاركين على المنسقين المخولين. استخدم حالة الموافقة المسجلة عند إدارة التنسيق الحضوري.',
       },
     ],
     cards: {
@@ -666,7 +666,7 @@ const ar: AdminMessages = {
     cancelled: 'ملغى',
   },
   consent: {
-    title: 'سجلات موافقة الغرف الخاصة (يلزم موافقة الجميع للطرق)',
+    title: 'سجلات موافقة الغرف الخاصة',
     roomNumber: 'رقم الغرفة',
     floor: 'الطابق',
     totalOccupants: 'إجمالي الشاغلين',
@@ -716,6 +716,6 @@ export function getAdminMessages(locale: AppLocale): AdminMessages {
   return messages[locale];
 }
 
-export function getAdminLocale(value?: string): AppLocale {
-  return value === 'bn' || value === 'ar' ? value : 'en';
+export function getAdminLocale(value?: string): ActiveLocale {
+  return value === 'bn' ? 'bn' : 'en';
 }

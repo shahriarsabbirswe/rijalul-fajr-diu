@@ -24,9 +24,9 @@ export function BrandWordmark({ locale, inverted = false }: BrandWordmarkProps) 
       </span>
       <div className="flex flex-col leading-tight">
         <span
-          className={`text-base sm:text-lg font-bold ${locale === 'ar' ? '' : 'tracking-tight'} ${
-            inverted ? 'text-parchment' : 'text-forest'
-          }`}
+          className={`text-base sm:text-lg font-bold leading-tight ${
+            locale === 'en' ? 'font-sans tracking-[0.04em]' : ''
+          } ${inverted ? 'text-parchment' : 'text-forest'}`}
         >
           {brand.primaryBrandName}
         </span>

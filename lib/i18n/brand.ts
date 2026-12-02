@@ -1,5 +1,10 @@
-export const SUPPORTED_LOCALES = ['en', 'bn', 'ar'] as const;
-export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
+export const SUPPORTED_LOCALES = ['en', 'bn'] as const;
+export type ActiveLocale = (typeof SUPPORTED_LOCALES)[number];
+export type AppLocale = ActiveLocale | 'ar';
+
+export function isSupportedLocale(locale: string): locale is ActiveLocale {
+  return SUPPORTED_LOCALES.some((supportedLocale) => supportedLocale === locale);
+}
 
 export interface LocaleBrandConfig {
   locale: AppLocale;

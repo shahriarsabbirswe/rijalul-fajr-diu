@@ -38,35 +38,35 @@ export async function Footer({ locale }: { locale: AppLocale }) {
           </nav>
         </div>
 
-        <div className="pt-6 border-t border-gold/20 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-parchment/70">
-          <p>© {new Date().getFullYear()} {t('hero.title')}. {t('footer.rights')}</p>
-          <p className="text-gold">{t('hero.tagline')}</p>
+        <div className="pt-6 border-t border-gold/20 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-parchment/70 font-sans">
+          <p>© 2026 RIJALUL FAJR. All rights reserved.</p>
+          <p className="text-gold">Rise Together. Pray Together. Grow Together.</p>
         </div>
 
         <div className="border-t border-gold/20 pt-6 text-center space-y-3">
-          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-parchment/80">
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-sans text-sm text-parchment/80">
             <a
-              href={t('footer.portfolioUrl')}
+              href="https://shahriar-sabbir-portfolio.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-gold hover:underline underline-offset-4"
             >
-              {t('footer.creditName')}
+              Shahriar Sabbir
             </a>
             <span aria-hidden="true">·</span>
-            <span>{t('footer.creditRole')}</span>
+            <span>Initiator &amp; Digital Platform Coordinator</span>
             <span aria-hidden="true">·</span>
-            <span className="font-medium">{t('footer.creditOrganization')}</span>
+            <span className="font-medium">RIJALUL FAJR at DIU</span>
           </div>
           <a
-            href={t('footer.portfolioUrl')}
+            href="https://shahriar-sabbir-portfolio.vercel.app"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-gold/30 px-3 py-1.5 text-xs text-gold transition-colors hover:bg-gold/10 hover:underline underline-offset-4"
+            className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-gold/30 px-3 py-1.5 font-sans text-xs text-gold transition-colors hover:bg-gold/10 hover:underline underline-offset-4"
           >
-            <span>{t('footer.portfolioLabel')}</span>
+            <span>Portfolio</span>
             <span className="break-all text-parchment/75">
-              {t('footer.portfolioUrl').replace(/^https?:\/\//, '').replace(/\/$/, '')}
+              shahriar-sabbir-portfolio.vercel.app
             </span>
             <ExternalLink size={14} aria-hidden="true" />
           </a>

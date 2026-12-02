@@ -5,14 +5,14 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { getAdminMessages } from '@/lib/i18n/admin';
-import { getBrandConfig, type AppLocale } from '@/lib/i18n/brand';
+import { getBrandConfig, type ActiveLocale } from '@/lib/i18n/brand';
 import { AdminLanguageSwitcher } from '@/components/admin/AdminLanguageSwitcher';
 
 export function AdminLoginForm({
   locale,
   nextPath,
 }: {
-  locale: AppLocale;
+  locale: ActiveLocale;
   nextPath: string;
 }) {
   const router = useRouter();

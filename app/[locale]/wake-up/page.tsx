@@ -9,7 +9,6 @@ export default async function WakeUpPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale: locale as AppLocale, namespace: 'wakeup' });
-  const rules = t.raw('roomPolicyRules') as string[];
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -45,14 +44,6 @@ export default async function WakeUpPage({
         </Link>
       </section>
 
-      <div className="rounded-2xl bg-forest text-parchment p-6 sm:p-8 space-y-4 border border-gold/30">
-        <h2 className="text-xl font-bold text-gold">{t('roomPolicyTitle')}</h2>
-        <ul className="space-y-2 text-sm text-parchment/90 list-disc list-inside">
-          {rules.map((r, i) => (
-            <li key={i}>{r}</li>
-          ))}
-        </ul>
-      </div>
     </div>
   );
 }

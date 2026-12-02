@@ -3,7 +3,7 @@ import { Inter, Noto_Sans_Bengali, Amiri, Noto_Naskh_Arabic } from 'next/font/go
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { getBrandConfig, SUPPORTED_LOCALES, type AppLocale } from '@/lib/i18n/brand';
+import { getBrandConfig, isSupportedLocale, SUPPORTED_LOCALES, type AppLocale } from '@/lib/i18n/brand';
 import { Navbar } from '@/components/navigation/Navbar';
 import { Footer } from '@/components/navigation/Footer';
 import '@/app/globals.css';
@@ -61,7 +61,6 @@ export async function generateMetadata({
       languages: {
         en: '/en',
         bn: '/bn',
-        ar: '/ar',
       },
     },
   };
@@ -76,11 +75,11 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
 
-  if (!SUPPORTED_LOCALES.includes(locale as AppLocale)) {
+  if (!isSupportedLocale(locale)) {
     notFound();
   }
 
-  const typedLocale = locale as AppLocale;
+  const typedLocale: AppLocale = locale;
   setRequestLocale(typedLocale);
   const brand = getBrandConfig(typedLocale);
   const messages = await getMessages({ locale: typedLocale });
@@ -88,7 +87,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={typedLocale}
-      dir={typedLocale === 'ar' ? 'rtl' : 'ltr'}
+      dir="ltr"
       className={`${inter.variable} ${notoBengali.variable} ${amiri.variable} ${notoNaskhArabic.variable}`}
       suppressHydrationWarning
     >

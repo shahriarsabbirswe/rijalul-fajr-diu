@@ -73,7 +73,7 @@ const registrationPayloadSchema = z.object({
       },
       z.string().regex(/^01[3-9]\d{8}$/, 'phoneInvalid')
     ),
-    preferredLocale: z.enum(['en', 'bn', 'ar']),
+    preferredLocale: z.enum(['en', 'bn']),
     participationPreference: z.enum(['regular', 'volunteer', 'both']),
     wakeupPreference: z.enum(['caller', 'receiver', 'both', 'none']),
     preferredWakeupTime: z

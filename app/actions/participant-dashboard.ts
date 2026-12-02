@@ -99,9 +99,9 @@ function formatRoomLocation(
 }
 
 function roomConsentPendingLabel(locale: AppLocale) {
-  if (locale === 'bn') return 'রুমের বাসিন্দাদের সম্মতি যাচাইয়ের পর';
-  if (locale === 'ar') return 'بعد التحقق من موافقة شاغلي الغرفة';
-  return 'after room-occupant consent is verified';
+  if (locale === 'bn') return 'রুমের তথ্য অপেক্ষমাণ';
+  if (locale === 'ar') return 'تفاصيل الغرفة قيد الانتظار';
+  return 'Room details pending';
 }
 
 async function createParticipantWakeupNotifications(

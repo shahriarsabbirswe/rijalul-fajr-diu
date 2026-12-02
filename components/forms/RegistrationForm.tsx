@@ -245,7 +245,6 @@ export function RegistrationForm({
           >
             <option value="en">English</option>
             <option value="bn">বাংলা</option>
-            <option value="ar">العربية</option>
           </select>
         </div>
         <div>

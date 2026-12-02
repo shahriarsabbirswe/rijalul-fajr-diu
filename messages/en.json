@@ -48,7 +48,20 @@
     "coreActivitiesHeading": "Core Activities",
     "viewAllActivities": "View All Activities",
     "wakeupHeading": "Wake-Up Buddy System",
-    "wakeupBody": "Peer-to-peer morning reminders operated strictly through mutual consent, floor alignment, and full-room privacy rules. Participant phone numbers and room details are never published.",
+    "wakeupBody": "Peer-to-peer morning reminders coordinated through preferred contact methods. Participant phone numbers and room details are never published.",
+    "platformHowItWorksTitle": "How the Platform Works",
+    "platformSteps": [
+      "Register with your DIU hall, block, and room.",
+      "Set your wake-up role and preferred time.",
+      "Get matched with a buddy in your hall and block.",
+      "Coordinate by phone call or an in-person room knock when that option is available, then confirm Fajr."
+    ],
+    "platformGuidelinesTitle": "Quick Usage Guidelines",
+    "usageGuidelines": [
+      "Coordinate respectfully and follow each participant's chosen contact method.",
+      "Confirm promptly whether you woke for Fajr or need further support.",
+      "Keep phone numbers, room details, and personal information private."
+    ],
     "learnWakeup": "Learn How It Works",
     "eventsHeading": "Upcoming Events",
     "noEventsYet": "No upcoming events are scheduled right now. Check back soon for future DIU Chapter activities.",
@@ -80,9 +93,7 @@
     "question3": "How does the Wake-Up Buddy system work?",
     "answer3": "Choose one of three roles: I Can Wake Others (caller), I Need a Wake-Up Call (receiver), or Both. Set your availability to Active or Paused in the Participant Dashboard. Matching is within the same hall, with same-floor pairings prioritized when In-Person Room Knock is selected.",
     "question4": "Are my phone number and personal details kept private?",
-    "answer4": "Phone numbers and room details are never published publicly. Coordinators and a matched buddy may see only details needed for coordination after the required consent and approval. Room details are disclosed only when every room occupant has consented to knocking.",
-    "question5": "Can a matched participant knock on a room door for Fajr?",
-    "answer5": "Only when every room occupant has explicitly consented and there are zero objections. Without unanimous room consent, no one may knock; use an approved phone call or message instead. No one may enter a room."
+    "answer4": "Phone numbers and room details are never published publicly. Coordinators and a matched buddy may see only details needed for coordination after the required consent and approval."
   },
   "about": {
     "heading": "About RIJALUL FAJR",
@@ -179,14 +190,6 @@
     "seekerDesc": "Request a scheduled pre-Fajr reminder call from a verified peer volunteer.",
     "bothTitle": "Both",
     "bothDesc": "Receive a wake-up call and help call paired peers once awake.",
-    "roomPolicyTitle": "Strict Room Knocking Policy",
-    "roomPolicyRules": [
-      "Never knock on a room door if any occupant has not explicitly consented.",
-      "Gentle knocking is permitted only when 100% of that room's occupants have explicitly consented.",
-      "If even one roommate objects or has not consented, use personal phone calls or messages only.",
-      "Never enter any room.",
-      "Room consent records remain strictly private to authorized Wake-Up Coordinators."
-    ],
     "hallBlock": "Hall Block",
     "room": "Room",
     "canWakeInPerson": "Can wake others in person",
@@ -232,7 +235,7 @@
     },
     "inPersonPreferenceChanged": {
       "title": "Buddy Prefers an In-Person Wake-Up",
-      "message": "Your buddy now prefers an in-person room knock. Location: {location}. Room details are shared only after mutual consent. Knock only if every room occupant explicitly consents; never enter a room."
+      "message": "Your buddy now prefers an in-person wake-up. Location: {location}. Room details are shared only after mutual consent."
     },
     "inPersonMatchSuggested": {
       "title": "In-Person-Capable Buddy Suggested",
@@ -255,7 +258,6 @@
       "Treat every student with respect; never shame, mock, or judge anyone for missing Fajr.",
       "Maintain strict silence in the mosque, corridors, and near rooms during early morning hours.",
       "Never share another participant's phone number, room number, or attendance record.",
-      "Obtain explicit permission before capturing or sharing any photo or video.",
       "Keep all discussions welcoming, constructive, and strictly non-political."
     ]
   },
@@ -327,7 +329,7 @@
     "phoneCall": "Phone Call",
     "whatsappMessage": "WhatsApp Message",
     "inPersonRoom": "In-Person Room Knock",
-    "roomSharingNote": "Your room number is shared with your matched buddy only after both participants consent and a coordinator approves the match. Knocking is allowed only when every room occupant has explicitly consented. No one may enter a room.",
+    "roomSharingNote": "Your room number is shared with your matched buddy only after both participants consent and a coordinator approves the match.",
     "phonePlaceholder": "01XXXXXXXXX or +8801XXXXXXXXX",
     "privacyConsent": "I agree to the Privacy Policy and Community Guidelines and consent to the use of my information for the preferences selected above.",
     "submit": "Submit Registration",
@@ -403,7 +405,7 @@
     "signOut": "Sign Out",
     "loadError": "Your dashboard could not be loaded. Please try again later.",
     "detailsLoadWarning": "Some dashboard details could not be loaded. Available sections remain accessible; please try again later.",
-    "roomKnockingUnavailable": "Room details are shown only after both participants consent, a coordinator approves the match, and every room occupant consents to knocking. No one may enter a room.",
+    "roomKnockingUnavailable": "Room details are currently unavailable.",
     "actionErrors": {
       "invalidInput": "Please review your information and try again.",
       "preferences": "Unable to save your preferences right now. Please try again.",
@@ -485,7 +487,7 @@
       "canWakeInPersonHelp": "Only callers and participants who selected Both can enable this capability.",
       "choose": "Choose an option",
       "residentialOnly": "Wake-Up Buddy matching is available only for residential halls, not the DIU Central Mosque.",
-      "roomSharingNote": "Your room number is shared with your matched buddy only after mutual consent and coordinator approval. Knocking is allowed only when every room occupant has explicitly consented. No one may enter a room.",
+      "roomSharingNote": "Your room number is shared with your matched buddy only after mutual consent and coordinator approval.",
       "inPersonKept": "Your current buddy supports in-person wake-ups and has been notified. Room details remain private unless mutual consent and coordinator approval are in place.",
       "inPersonReassigned": "You have been reassigned to an in-person-capable buddy. The new match needs both participants' consent and coordinator approval before it becomes active.",
       "inPersonQueued": "Your request has been prioritized for an in-person-capable buddy. A Hall Coordinator will review the assignment.",
@@ -569,10 +571,6 @@
       {
         "title": "4. Wake-Up Buddy Consent",
         "body": "Selecting Caller, Seeker, or Both is an explicit opt-in to wake-up coordination. You may request a pause, resumption, or withdrawal through the Contact page; coordinators must honor the request and stop new matching while it is processed."
-      },
-      {
-        "title": "5. Room Consent & No Entry",
-        "body": "Never enter a room. Gentle door knocking is prohibited unless every occupant has explicitly consented and there are zero objections recorded. If consent is incomplete or disputed, use only consented phone calls or messages."
       }
     ]
   },

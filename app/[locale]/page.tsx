@@ -84,10 +84,12 @@ export default async function HomePage({
     narrator: t('hadith.narrator'),
     sourceLink: t('hadith.sourceLink'),
   };
-  const faqItems = [1, 2, 3, 4, 5].map((item) => ({
+  const faqItems = [1, 2, 3, 4].map((item) => ({
     question: t(`faq.question${item}`),
     answer: t(`faq.answer${item}`),
   }));
+  const platformSteps = t.raw('home.platformSteps') as string[];
+  const usageGuidelines = t.raw('home.usageGuidelines') as string[];
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-14">
@@ -98,11 +100,17 @@ export default async function HomePage({
             <span className={`inline-block rounded-full bg-forest-light border border-gold/60 px-3 py-1.5 sm:px-4 sm:py-2 text-[10px] sm:text-sm font-extrabold text-gold shadow-sm ${typedLocale === 'ar' ? '' : 'uppercase sm:tracking-wider'}`}>
               {getBrandConfig(typedLocale).chapterLabel}
             </span>
-            <h1 className={`text-3xl sm:text-5xl font-extrabold ${typedLocale === 'ar' ? '' : 'tracking-tight'}`}>
+            <h1 className={`text-3xl sm:text-5xl font-bold leading-tight ${
+              typedLocale === 'en' ? 'font-sans tracking-[0.04em]' : ''
+            }`}>
               {t('hero.title')}
             </h1>
             {t('hero.subtitle') && (
-              <p className="text-lg sm:text-xl font-semibold text-gold">
+              <p className={`text-lg sm:text-xl leading-tight text-gold ${
+                typedLocale === 'en'
+                  ? 'font-sans font-bold tracking-[0.04em]'
+                  : 'font-semibold'
+              }`}>
                 {t('hero.subtitle')}
               </p>
             )}
@@ -216,6 +224,31 @@ export default async function HomePage({
             <span>{t('home.learnWakeup')}</span>
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
           </Link>
+        </div>
+      </section>
+
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="rounded-2xl bg-white border border-parchment-border p-6 sm:p-8 space-y-4">
+          <h2 className="text-xl font-bold text-forest">{t('home.platformHowItWorksTitle')}</h2>
+          <ol className="space-y-3 text-sm sm:text-base text-forest/80">
+            {platformSteps.map((step, index) => (
+              <li key={step} className="flex items-start gap-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold/20 text-xs font-bold text-forest">
+                  {index + 1}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="rounded-2xl bg-white border border-parchment-border p-6 sm:p-8 space-y-4">
+          <h2 className="text-xl font-bold text-forest">{t('home.platformGuidelinesTitle')}</h2>
+          <ul className="space-y-2 text-sm sm:text-base text-forest/80 list-disc list-inside">
+            {usageGuidelines.map((guideline) => (
+              <li key={guideline}>{guideline}</li>
+            ))}
+          </ul>
         </div>
       </section>
 

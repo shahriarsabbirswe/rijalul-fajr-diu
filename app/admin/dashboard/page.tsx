@@ -480,21 +480,21 @@ export default async function AdminDashboardPage({
   }));
   const activityModuleRows: AdminModuleRow[] = activityRows.map((activity) => ({
     id: activity.id,
-    title: locale === 'bn' ? activity.title_bn : locale === 'ar' ? activity.title_ar : activity.title_en,
+    title: locale === 'bn' ? activity.title_bn : activity.title_en,
     category: activity.category,
     status: activity.status,
     published: activity.is_published,
   }));
   const eventModuleRows: AdminModuleRow[] = eventRows.map((event) => ({
     id: event.id,
-    title: locale === 'bn' ? event.title_bn : locale === 'ar' ? event.title_ar : event.title_en,
+    title: locale === 'bn' ? event.title_bn : event.title_en,
     date: event.event_date,
     status: event.status,
     published: event.is_published,
   }));
   const announcementModuleRows: AdminModuleRow[] = announcementRows.map((announcement) => ({
     id: announcement.id,
-    title: locale === 'bn' ? announcement.title_bn : locale === 'ar' ? announcement.title_ar : announcement.title_en,
+    title: locale === 'bn' ? announcement.title_bn : announcement.title_en,
     pinned: announcement.is_pinned,
     published: announcement.is_published,
     created: announcement.created_at,

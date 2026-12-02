@@ -3,12 +3,16 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { SUPPORTED_LOCALES, type AppLocale } from '@/lib/i18n/brand';
+import {
+  isSupportedLocale,
+  SUPPORTED_LOCALES,
+  type ActiveLocale,
+  type AppLocale,
+} from '@/lib/i18n/brand';
 
-const LOCALE_LABELS: Record<AppLocale, string> = {
+const LOCALE_LABELS: Record<ActiveLocale, string> = {
   en: 'EN',
   bn: 'বাংলা',
-  ar: 'العربية',
 };
 
 export function LocaleSwitcher({ currentLocale }: { currentLocale: AppLocale }) {
@@ -21,7 +25,7 @@ export function LocaleSwitcher({ currentLocale }: { currentLocale: AppLocale }) 
 
   const localizedPath = (nextLocale: AppLocale) => {
     const segments = pathname.split('/').filter(Boolean);
-    if (SUPPORTED_LOCALES.includes(segments[0] as AppLocale)) {
+    if (segments[0] && isSupportedLocale(segments[0])) {
       segments[0] = nextLocale;
     } else {
       segments.unshift(nextLocale);
