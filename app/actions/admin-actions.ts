@@ -1124,6 +1124,31 @@ export async function deleteParticipantAdmin(formData: FormData) {
   }
   assertAdminCanAccessHall(admin, existing.hall_id);
 
+  await Promise.all([
+    supabase
+      .from('buddy_matches')
+      .delete()
+      .or(
+        `caller_registration_id.eq.${registrationId},receiver_registration_id.eq.${registrationId}`
+      ),
+    supabase
+      .from('buddy_change_requests')
+      .delete()
+      .eq('registration_id', registrationId),
+    supabase
+      .from('participant_notifications')
+      .delete()
+      .eq('registration_id', registrationId),
+    supabase
+      .from('wakeup_requests')
+      .delete()
+      .eq('registration_id', registrationId),
+    supabase
+      .from('participant_wakeup_preferences')
+      .delete()
+      .eq('registration_id', registrationId),
+  ]);
+
   const { error: deleteError } = await supabase
     .from('registrations')
     .delete()
