@@ -49,17 +49,6 @@ function isAppLocale(value: string | null | undefined): value is AppLocale {
   return value === 'en' || value === 'bn' || value === 'ar';
 }
 
-function toMinutes(value: string | null) {
-  if (!value) return null;
-  const match = /^([01]\d|2[0-3]):([0-5]\d)/.exec(value);
-  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
-}
-
-function timeDistance(left: number, right: number) {
-  const distance = Math.abs(left - right);
-  return Math.min(distance, 1440 - distance);
-}
-
 function matchPairKey(leftId: string, rightId: string) {
   return [leftId, rightId].sort().join(':');
 }
@@ -134,6 +123,7 @@ async function attemptAutoMatch(
   const [
     { data: registrations, error: registrationError },
     { data: matches, error: matchError },
+    { data: prayerTime },
   ] = await Promise.all([
     supabaseAdmin
       .from('registrations')
@@ -147,11 +137,19 @@ async function attemptAutoMatch(
       .from('buddy_matches')
       .select('id, caller_registration_id, receiver_registration_id, status')
       .eq('hall_id', hallId),
+    supabaseAdmin
+      .from('prayer_times')
+      .select('fajr_start_time, fajr_jamaat_time')
+      .eq('hall_id', hallId)
+      .maybeSingle(),
   ]);
 
   if (registrationError || matchError || !registrations || registrations.length < 2) {
     return;
   }
+
+  const fixedScheduledTime =
+    prayerTime?.fajr_jamaat_time || prayerTime?.fajr_start_time || '05:00';
 
   const registrationIds = registrations.map((item) => item.id);
 
@@ -226,8 +224,7 @@ async function attemptAutoMatch(
             (participant.preference.preferred_contact_method !== 'in_person_room' ||
               (Boolean(participant.room_number) &&
                 participant.share_room_on_consent &&
-                allowedRoomNumbers.has(participant.room_number))) &&
-            toMinutes(participant.preference.preferred_wakeup_time) !== null
+                allowedRoomNumbers.has(participant.room_number)))
         )
     );
 
@@ -296,10 +293,6 @@ async function attemptAutoMatch(
               : caller.hall_block === receiver.hall_block
                 ? 1
                 : 2,
-        gap: timeDistance(
-          toMinutes(caller.preference.preferred_wakeup_time)!,
-          toMinutes(receiver.preference.preferred_wakeup_time)!
-        ),
       }))
   );
 
@@ -311,7 +304,6 @@ async function attemptAutoMatch(
     (left, right) =>
       Number(!left.inPersonSeeker) - Number(!right.inPersonSeeker) ||
       left.locationRank - right.locationRank ||
-      left.gap - right.gap ||
       (assignedCounts.get(left.caller.id) ?? 0) -
         (assignedCounts.get(right.caller.id) ?? 0) ||
       left.caller.id.localeCompare(right.caller.id)
@@ -326,12 +318,12 @@ async function attemptAutoMatch(
       receiver_registration_id: bestMatch.receiver.id,
       seeker_registration_id: bestMatch.receiver.id,
       hall_id: hallId,
-      scheduled_time: bestMatch.receiver.preference.preferred_wakeup_time!,
-      caller_consented: false,
-      receiver_consented: false,
-      caller_consent: false,
-      seeker_consent: false,
-      status: 'awaiting_consent',
+      scheduled_time: fixedScheduledTime,
+      caller_consented: true,
+      receiver_consented: true,
+      caller_consent: true,
+      seeker_consent: true,
+      status: 'active',
       assigned_by: null,
     });
 
@@ -346,7 +338,7 @@ async function attemptAutoMatch(
   await notifyMatchedParticipants(
     supabaseAdmin,
     [bestMatch.caller.id, bestMatch.receiver.id],
-    'matchSuggested'
+    'matchApproved'
   );
 }
 
@@ -543,7 +535,7 @@ export async function submitRegistration(rawInput: unknown) {
       .insert({
         registration_id: inserted.id,
         participation_preference: data.wakeupPreference,
-        preferred_wakeup_time: data.preferredWakeupTime,
+        preferred_wakeup_time: data.preferredWakeupTime || null,
         preferred_contact_method: data.preferredContactMethod,
         availability_status: 'active',
         max_assignees: 1,

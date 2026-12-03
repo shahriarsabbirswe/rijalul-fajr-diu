@@ -327,7 +327,7 @@
     "preferredContactMethod": "পছন্দের যোগাযোগের মাধ্যম",
     "selectContactMethod": "যোগাযোগের মাধ্যম বেছে নিন",
     "phoneCall": "ফোন কল",
-    "whatsappMessage": "হোয়াটসঅ্যাপ মেসেজ",
+    "whatsappMessage": "হোয়াটসঅ্যাপ কল",
     "inPersonRoom": "রুমে গিয়ে ডাকা",
     "roomSharingNote": "উভয় অংশগ্রহণকারী সম্মতি দিলে এবং সমন্বয়কারী ম্যাচ অনুমোদন করলেই আপনার রুম নম্বর নির্ধারিত সঙ্গীর সঙ্গে শেয়ার করা হবে।",
     "phonePlaceholder": "01XXXXXXXXX অথবা +8801XXXXXXXXX",
@@ -442,7 +442,7 @@
       "preferredWakeupTime": "পছন্দের জাগানোর সময়",
       "expectedWakeupTime": "আপনার চাওয়া জাগানোর সময়",
       "call": "ফোন করুন",
-      "messageOnWhatsApp": "WhatsApp-এ বার্তা দিন",
+      "messageOnWhatsApp": "WhatsApp-এ কল দিন",
       "updateCallStatus": "কলের অবস্থা হালনাগাদ করুন",
       "saveCallStatus": "অবস্থা সংরক্ষণ"
     },
@@ -524,7 +524,7 @@
     },
     "contactMethod": {
       "phone_call": "ফোন কল",
-      "whatsapp": "হোয়াটসঅ্যাপ মেসেজ",
+      "whatsapp": "হোয়াটসঅ্যাপ কল",
       "in_person_room": "রুমে গিয়ে ডাকা"
     }
   },

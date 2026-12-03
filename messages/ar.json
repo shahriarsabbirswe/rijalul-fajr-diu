@@ -327,7 +327,7 @@
     "preferredContactMethod": "طريقة التواصل المفضلة",
     "selectContactMethod": "اختر طريقة التواصل",
     "phoneCall": "مكالمة هاتفية",
-    "whatsappMessage": "رسالة واتساب",
+    "whatsappMessage": "مكالمة واتساب",
     "inPersonRoom": "الإيقاظ بالحضور إلى الغرفة",
     "roomSharingNote": "لن يُشارك رقم غرفتك مع رفيقك المطابق إلا بعد موافقة كليكما واعتماد المنسق للمطابقة.",
     "phonePlaceholder": "01XXXXXXXXX أو +8801XXXXXXXXX",
@@ -442,7 +442,7 @@
       "preferredWakeupTime": "وقت الإيقاظ المفضل",
       "expectedWakeupTime": "وقت الإيقاظ الذي طلبته",
       "call": "اتصال",
-      "messageOnWhatsApp": "مراسلة عبر واتساب",
+      "messageOnWhatsApp": "اتصال عبر واتساب",
       "updateCallStatus": "تحديث حالة الاتصال",
       "saveCallStatus": "حفظ الحالة"
     },
@@ -524,7 +524,7 @@
     },
     "contactMethod": {
       "phone_call": "مكالمة هاتفية",
-      "whatsapp": "رسالة واتساب",
+      "whatsapp": "مكالمة واتساب",
       "in_person_room": "الإيقاظ بالحضور إلى الغرفة"
     }
   },

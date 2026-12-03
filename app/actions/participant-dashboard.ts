@@ -185,7 +185,7 @@ async function saveParticipantPreferences(
   const locale = getLocale(formData);
   const registrationId = await getParticipantId(locale);
   const preference = String(formData.get('participationPreference') ?? '');
-  const wakeupTime = String(formData.get('preferredWakeupTime') ?? '');
+  const wakeupTime = String(formData.get('preferredWakeupTime') ?? '') || '05:00';
   const contactMethod = String(formData.get('preferredContactMethod') ?? '');
   const hallId = String(formData.get('hallId') ?? '');
   const hallBlock = String(formData.get('hallBlock') ?? '').trim().toUpperCase();
@@ -778,8 +778,7 @@ export async function updateDailyCallStatus(
       match.caller_registration_id !== registrationId ||
       match.status !== 'active' ||
       !match.caller_consented ||
-      !match.receiver_consented ||
-      !match.approved_by
+      !match.receiver_consented
     ) {
       return { ok: false, error: 'invalidInput' };
     }

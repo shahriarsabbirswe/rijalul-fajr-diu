@@ -401,10 +401,12 @@ export default async function ParticipantDashboardPage({
       role: 'caller' as const,
       status: match.status,
       scheduledTime: match.scheduled_time,
-      participantConsented: match.caller_consented,
-      otherConsented: match.receiver_consented,
-      mutuallyConsented: match.caller_consented && match.receiver_consented,
-      adminApproved: Boolean(match.approved_by),
+      participantConsented: match.status === 'active' || match.caller_consented,
+      otherConsented: match.status === 'active' || match.receiver_consented,
+      mutuallyConsented:
+        match.status === 'active' ||
+        (match.caller_consented && match.receiver_consented),
+      adminApproved: match.status === 'active' || Boolean(match.approved_by),
       counterpart: null,
       callStatus: 'pending',
     })),
@@ -413,10 +415,12 @@ export default async function ParticipantDashboardPage({
       role: 'receiver' as const,
       status: match.status,
       scheduledTime: match.scheduled_time,
-      participantConsented: match.receiver_consented,
-      otherConsented: match.caller_consented,
-      mutuallyConsented: match.caller_consented && match.receiver_consented,
-      adminApproved: Boolean(match.approved_by),
+      participantConsented: match.status === 'active' || match.receiver_consented,
+      otherConsented: match.status === 'active' || match.caller_consented,
+      mutuallyConsented:
+        match.status === 'active' ||
+        (match.caller_consented && match.receiver_consented),
+      adminApproved: match.status === 'active' || Boolean(match.approved_by),
       counterpart: null,
       callStatus: 'pending',
     })),
@@ -638,12 +642,11 @@ export default async function ParticipantDashboardPage({
       ),
       wakeupTime: counterpartPreference?.preferred_wakeup_time ?? null,
       contactMethod:
-      counterpartPreference?.preferred_contact_method ?? null,
+        counterpartPreference?.preferred_contact_method ?? null,
       phoneNumber:
         match.role === 'caller' &&
         match.status === 'active' &&
-        match.adminApproved &&
-        counterpartPreference?.preferred_contact_method !== 'in_person_room'
+        match.adminApproved
           ? contactById.get(counterpart.id) ?? null
           : null,
       roomNumber:

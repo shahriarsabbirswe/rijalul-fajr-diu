@@ -327,7 +327,7 @@
     "preferredContactMethod": "Preferred Contact Method",
     "selectContactMethod": "Select a contact method",
     "phoneCall": "Phone Call",
-    "whatsappMessage": "WhatsApp Message",
+    "whatsappMessage": "WhatsApp Call",
     "inPersonRoom": "In-Person Room Knock",
     "roomSharingNote": "Your room number is shared with your matched buddy only after both participants consent and a coordinator approves the match.",
     "phonePlaceholder": "01XXXXXXXXX or +8801XXXXXXXXX",
@@ -442,7 +442,7 @@
       "preferredWakeupTime": "Preferred wake-up time",
       "expectedWakeupTime": "Your requested wake-up time",
       "call": "Call",
-      "messageOnWhatsApp": "Message on WhatsApp",
+      "messageOnWhatsApp": "Call on WhatsApp",
       "updateCallStatus": "Update call status",
       "saveCallStatus": "Save status"
     },
@@ -524,7 +524,7 @@
     },
     "contactMethod": {
       "phone_call": "Phone Call",
-      "whatsapp": "WhatsApp Message",
+      "whatsapp": "WhatsApp Call",
       "in_person_room": "In-Person Room Knock"
     }
   },

@@ -39,7 +39,6 @@ export function RegistrationForm({
     useState<'regular' | 'volunteer' | 'both'>('regular');
   const [wakeupPreference, setWakeupPreference] =
     useState<'caller' | 'receiver' | 'both' | 'none'>('none');
-  const [preferredWakeupTime, setPreferredWakeupTime] = useState('');
   const [preferredContactMethod, setPreferredContactMethod] = useState<
     '' | 'phone_call' | 'whatsapp' | 'in_person_room'
   >('');
@@ -65,7 +64,6 @@ export function RegistrationForm({
         preferredLocale,
         participationPreference,
         wakeupPreference: isMosque ? 'none' : wakeupPreference,
-        preferredWakeupTime: !isMosque && wakeupPreference !== 'none' ? preferredWakeupTime : undefined,
         preferredContactMethod:
           !isMosque && wakeupPreference !== 'none' ? preferredContactMethod : undefined,
         roomNumber: !isMosque ? roomNumber : undefined,
@@ -286,17 +284,6 @@ export function RegistrationForm({
             <p className="text-xs text-forest/70">{t('wakeupConsentNote')}</p>
             {wakeupPreference !== 'none' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="preferred-wakeup-time" className="block text-sm font-semibold mb-1">{t('preferredWakeupTime')}</label>
-                  <input
-                    id="preferred-wakeup-time"
-                    type="time"
-                    required
-                    value={preferredWakeupTime}
-                    onChange={(event) => setPreferredWakeupTime(event.target.value)}
-                    className="w-full rounded-xl border border-parchment-border bg-parchment px-3.5 py-2.5 text-sm"
-                  />
-                </div>
                 <div>
                   <label htmlFor="preferred-contact-method" className="block text-sm font-semibold mb-1">{t('preferredContactMethod')}</label>
                   <select

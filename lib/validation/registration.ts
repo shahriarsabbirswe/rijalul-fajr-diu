@@ -79,7 +79,8 @@ const registrationPayloadSchema = z.object({
     preferredWakeupTime: z
       .string()
       .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'wakeupTimeInvalid')
-      .optional(),
+      .optional()
+      .or(z.literal('')),
     preferredContactMethod: z.preprocess(
       (value) => (value === '' ? undefined : value),
       z.enum(['phone_call', 'whatsapp', 'in_person_room']).optional()
@@ -105,13 +106,6 @@ const registrationPayloadSchema = z.object({
 
     if (data.wakeupPreference === 'none') return;
 
-    if (!data.preferredWakeupTime) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['preferredWakeupTime'],
-        message: 'wakeupTimeRequired',
-      });
-    }
     if (!data.preferredContactMethod) {
       context.addIssue({
         code: z.ZodIssueCode.custom,

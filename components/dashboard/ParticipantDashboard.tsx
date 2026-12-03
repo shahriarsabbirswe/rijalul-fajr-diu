@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { AppLocale } from '@/lib/i18n/brand';
 import {
@@ -102,6 +102,60 @@ function timeText(value: string | null | undefined, notSet: string) {
   return value ? value.slice(0, 5) : notSet;
 }
 
+function parseTimeToMinutes(value: string | null | undefined): number | null {
+  if (!value) return null;
+  const match = /^([01]\d|2[0-3]):([0-5]\d)/.exec(value.trim());
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
+function formatMinutesAsTime(totalMinutes: number): string {
+  const normalized = ((totalMinutes % 1440) + 1440) % 1440;
+  const hours = String(Math.floor(normalized / 60)).padStart(2, '0');
+  const minutes = String(normalized % 60).padStart(2, '0');
+  return `${hours}:${minutes}`;
+}
+
+function getDhakaNowMinutes(): number {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Dhaka',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(new Date());
+  const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? '0');
+  const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
+  return (hour % 24) * 60 + minute;
+}
+
+function getFajrCallWindowInfo(
+  prayerTimes: {
+    fajr_start_time: string | null;
+    fajr_jamaat_time: string | null;
+  } | null,
+  fallbackScheduledTime?: string | null
+) {
+  const endMinutes =
+    parseTimeToMinutes(prayerTimes?.fajr_start_time) ??
+    parseTimeToMinutes(prayerTimes?.fajr_jamaat_time) ??
+    parseTimeToMinutes(fallbackScheduledTime);
+
+  if (endMinutes === null) {
+    return { isOpen: false, windowLabel: null as string | null };
+  }
+
+  const startMinutes = endMinutes - 30;
+  const nowMinutes = getDhakaNowMinutes();
+  const isOpen =
+    startMinutes >= 0
+      ? nowMinutes >= startMinutes && nowMinutes < endMinutes
+      : nowMinutes >= startMinutes + 1440 || nowMinutes < endMinutes;
+
+  return {
+    isOpen,
+    windowLabel: `${formatMinutesAsTime(startMinutes)} – ${formatMinutesAsTime(endMinutes)}`,
+  };
+}
+
 function StatusLabel({ status }: { status: string }) {
   const t = useTranslations('participantDashboard');
   const labels: Record<string, string> = {
@@ -145,11 +199,16 @@ function Card({
   );
 }
 
-function contactHref(phoneNumber: string, method: 'phone_call' | 'whatsapp') {
-  if (method === 'phone_call') return `tel:${phoneNumber}`;
-  const digits = phoneNumber.replace(/\D/g, '');
-  const international = digits.startsWith('0') ? `88${digits.slice(1)}` : digits;
-  return `https://wa.me/${international}`;
+function contactHref(
+  phoneNumber: string,
+  method: 'phone_call' | 'whatsapp' | 'in_person_room' | null
+) {
+  if (method === 'whatsapp') {
+    const digits = phoneNumber.replace(/\D/g, '');
+    const international = digits.startsWith('0') ? `88${digits.slice(1)}` : digits;
+    return `https://wa.me/${international}`;
+  }
+  return `tel:${phoneNumber}`;
 }
 
 export function ParticipantDashboard({
@@ -166,6 +225,13 @@ export function ParticipantDashboard({
   logoutAction,
 }: ParticipantDashboardProps) {
   const t = useTranslations('participantDashboard');
+  const [, setClockTick] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClockTick((tick) => tick + 1), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const [consentState, consentAction, consentPending] = useActionState<
     ParticipantConsentActionState,
     FormData
@@ -223,6 +289,8 @@ export function ParticipantDashboard({
       match.mutuallyConsented &&
       match.adminApproved
   );
+  const callWindow = getFajrCallWindowInfo(prayerTimes, matches[0]?.scheduledTime);
+
   const sectionLabel = (section: DashboardSection) =>
     section === 'overview'
       ? t('sections.overview')
@@ -255,15 +323,63 @@ export function ParticipantDashboard({
     );
   };
 
+  const renderCallActionBar = (match: MatchView) => {
+    if (match.role !== 'caller' || !match.counterpart?.phoneNumber) return null;
+    const windowInfo = getFajrCallWindowInfo(prayerTimes, match.scheduledTime);
+    const isWhatsApp = match.counterpart.contactMethod === 'whatsapp';
+    const buttonText = isWhatsApp ? t('people.messageOnWhatsApp') : t('people.call');
+
+    return (
+      <div className="mt-4 flex flex-col gap-2 rounded-xl border border-parchment-border bg-parchment/60 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span
+            dir="ltr"
+            className="inline-flex min-h-10 items-center rounded-lg border border-parchment-border bg-white px-3 text-sm font-bold text-forest"
+          >
+            {match.counterpart.phoneNumber}
+          </span>
+          {windowInfo.isOpen ? (
+            <a
+              href={contactHref(
+                match.counterpart.phoneNumber,
+                match.counterpart.contactMethod
+              )}
+              {...(isWhatsApp ? { target: '_blank', rel: 'noreferrer' } : {})}
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-forest px-4 py-2 text-sm font-semibold text-gold hover:bg-forest-light"
+            >
+              {buttonText}
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              className="inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-lg bg-forest/25 px-4 py-2 text-sm font-semibold text-forest/60"
+            >
+              {buttonText}
+            </button>
+          )}
+        </div>
+        {windowInfo.windowLabel && (
+          <p className="text-xs text-forest/75" dir="ltr">
+            {windowInfo.isOpen
+              ? `Call active now (${windowInfo.windowLabel} Asia/Dhaka)`
+              : `Call button unlocks 30 min before Fajr (${windowInfo.windowLabel} Asia/Dhaka)`}
+          </p>
+        )}
+      </div>
+    );
+  };
+
   const renderMatchSummary = (match: MatchView) => (
     <article key={match.id} className="rounded-xl border border-parchment-border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold text-forest">
           <StatusLabel status={match.status} />
         </p>
-        {match.scheduledTime && (
-          <p className="text-sm text-forest/70">
-            {t('scheduledTime')}: {timeText(match.scheduledTime, t('notSet'))}
+        {callWindow.windowLabel && (
+          <p className="text-sm text-forest/70" dir="ltr">
+            {t('scheduledTime')}: {callWindow.windowLabel}
           </p>
         )}
       </div>
@@ -271,10 +387,6 @@ export function ParticipantDashboard({
         <dl className="mt-3">
           <InfoRow label={t('counterpartName')} value={match.counterpart.name} />
           <InfoRow label={t('location')} value={match.counterpart.location} />
-          <InfoRow
-            label={t('preferredWakeupTime')}
-            value={timeText(match.counterpart.wakeupTime, t('notSet'))}
-          />
           <InfoRow
             label={t('approvedContactMethod')}
             value={
@@ -286,6 +398,7 @@ export function ParticipantDashboard({
           {renderRoomDisclosure(match)}
         </dl>
       )}
+      {renderCallActionBar(match)}
       {!match.mutuallyConsented && (
         <p className="mt-3 text-sm text-forest/75">{t('match.otherConsentPending')}</p>
       )}
@@ -342,9 +455,9 @@ export function ParticipantDashboard({
               <p className="font-semibold text-forest">
                 <StatusLabel status={match.status} />
               </p>
-              {match.scheduledTime && (
-                <p className="text-sm text-forest/70">
-                  {t('scheduledTime')}: {timeText(match.scheduledTime, t('notSet'))}
+              {callWindow.windowLabel && (
+                <p className="text-sm text-forest/70" dir="ltr">
+                  {t('scheduledTime')}: {callWindow.windowLabel}
                 </p>
               )}
             </div>
@@ -354,15 +467,6 @@ export function ParticipantDashboard({
               <dl className="mt-3">
                 <InfoRow label={t('counterpartName')} value={match.counterpart.name} />
                 <InfoRow label={t('location')} value={match.counterpart.location} />
-                <InfoRow
-                  label={role === 'caller' ? t('people.preferredWakeupTime') : t('people.expectedWakeupTime')}
-                  value={timeText(
-                    role === 'caller'
-                      ? match.counterpart.wakeupTime
-                      : preference?.preferred_wakeup_time,
-                    t('notSet')
-                  )}
-                />
                 <InfoRow
                   label={t('approvedContactMethod')}
                   value={
@@ -374,33 +478,7 @@ export function ParticipantDashboard({
                 {renderRoomDisclosure(match)}
               </dl>
             )}
-            {role === 'caller' &&
-              match.status === 'active' &&
-              match.mutuallyConsented &&
-              match.adminApproved &&
-              match.counterpart?.phoneNumber &&
-              match.counterpart.contactMethod &&
-              match.counterpart.contactMethod !== 'in_person_room' && (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <a
-                    href={contactHref(
-                      match.counterpart.phoneNumber,
-                      match.counterpart.contactMethod
-                    )}
-                    {...(match.counterpart.contactMethod === 'whatsapp'
-                      ? { target: '_blank', rel: 'noreferrer' }
-                      : {})}
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-forest px-4 py-2 text-sm font-semibold text-gold hover:bg-forest-light"
-                  >
-                    {match.counterpart.contactMethod === 'phone_call'
-                      ? t('people.call')
-                      : t('people.messageOnWhatsApp')}
-                  </a>
-                  <span dir="ltr" className="inline-flex min-h-11 items-center rounded-lg bg-parchment px-3 text-sm text-forest">
-                    {match.counterpart.phoneNumber}
-                  </span>
-                </div>
-              )}
+            {role === 'caller' && renderCallActionBar(match)}
           </article>
         ))}
       </div>
@@ -463,7 +541,7 @@ export function ParticipantDashboard({
               {[
                 [t('overview.peopleNeedToWake'), String(callerMatches.length)],
                 [t('overview.peopleWillWakeMe'), String(receiverMatches.length)],
-                [t('overview.preferredWakeupTime'), timeText(preference?.preferred_wakeup_time, t('notSet'))],
+                [t('schedule.fajrStart'), timeText(prayerTimes?.fajr_start_time, t('notSet'))],
                 [
                   t('availabilityStatus'),
                   preference
@@ -570,8 +648,8 @@ export function ParticipantDashboard({
                   value={timeText(prayerTimes?.fajr_jamaat_time, t('schedule.timesUnavailable'))}
                 />
                 <InfoRow
-                  label={t('schedule.personalReminder')}
-                  value={timeText(preference?.preferred_wakeup_time, t('notSet'))}
+                  label={t('scheduledTime')}
+                  value={callWindow.windowLabel ?? t('schedule.timesUnavailable')}
                 />
                 <InfoRow label={t('schedule.timezone')} value="Asia/Dhaka" />
                 <InfoRow
@@ -602,9 +680,11 @@ export function ParticipantDashboard({
                           {t('schedule.callStatus')}: <StatusLabel status={match.callStatus} />
                         </p>
                       </div>
-                      <p className="mt-2 text-sm text-forest/70">
-                        {t('scheduledTime')}: {timeText(match.scheduledTime, t('notSet'))}
-                      </p>
+                      {callWindow.windowLabel && (
+                        <p className="mt-2 text-sm text-forest/70" dir="ltr">
+                          {t('scheduledTime')}: {callWindow.windowLabel}
+                        </p>
+                      )}
                       {match.counterpart?.contactMethod && (
                         <dl className="mt-2">
                           <InfoRow
@@ -614,6 +694,7 @@ export function ParticipantDashboard({
                           {renderRoomDisclosure(match)}
                         </dl>
                       )}
+                      {renderCallActionBar(match)}
                       {match.role === 'caller' ? (
                         <form action={callStatusAction} className="mt-3 flex flex-wrap items-center gap-2">
                           <input type="hidden" name="locale" value={locale} />
@@ -747,16 +828,6 @@ export function ParticipantDashboard({
                     <option value="receiver">{t('status.receiver')}</option>
                     <option value="both">{t('status.both')}</option>
                   </select>
-                </label>
-                <label className="space-y-1 text-sm font-medium text-forest">
-                  <span>{t('preferences.wakeupTime')}</span>
-                  <input
-                    type="time"
-                    name="preferredWakeupTime"
-                    required
-                    defaultValue={preference?.preferred_wakeup_time?.slice(0, 5) ?? ''}
-                    className="min-h-11 w-full rounded-lg border border-parchment-border bg-white px-3"
-                  />
                 </label>
                 <label className="space-y-1 text-sm font-medium text-forest">
                   <span>{t('preferences.contactMethod')}</span>
