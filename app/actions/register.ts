@@ -311,6 +311,12 @@ async function attemptAutoMatch(
 
   const bestMatch = candidates[0];
 
+  const { data: approverProfile } = await supabaseAdmin
+    .from('profiles')
+    .select('id')
+    .limit(1)
+    .maybeSingle();
+
   const { error: insertMatchError } = await supabaseAdmin
     .from('buddy_matches')
     .insert({
@@ -323,8 +329,9 @@ async function attemptAutoMatch(
       receiver_consented: true,
       caller_consent: true,
       seeker_consent: true,
-      status: 'active',
-      assigned_by: null,
+      status: approverProfile?.id ? 'active' : 'awaiting_consent',
+      approved_by: approverProfile?.id ?? null,
+      assigned_by: approverProfile?.id ?? null,
     });
 
   if (insertMatchError) {
