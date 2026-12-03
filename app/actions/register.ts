@@ -535,7 +535,7 @@ export async function submitRegistration(rawInput: unknown) {
       .insert({
         registration_id: inserted.id,
         participation_preference: data.wakeupPreference,
-        preferred_wakeup_time: data.preferredWakeupTime || null,
+        preferred_wakeup_time: data.preferredWakeupTime || '05:15',
         preferred_contact_method: data.preferredContactMethod,
         availability_status: 'active',
         max_assignees: 1,
